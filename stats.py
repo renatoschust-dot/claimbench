@@ -41,11 +41,11 @@ def mde_two_proportions(n, p1=0.5, alpha=0.05, power=0.8, z_a=1.96, z_b=0.8416):
     return 1.0
 
 
-def needed_n(b, c, alpha=0.05):
+def needed_n(b, c, alpha=0.05, cap=200):
     """Koliko bi diskordantnih parova trebalo za p<alpha uz isti odnos b:c (priblizno)."""
     if b + c == 0:
         return None
-    for n in range(b + c, 10000):
+    for n in range(b + c, cap):
         ratio = b / (b + c)
         bb, cc = round(n * ratio), n - round(n * ratio)
         if mcnemar_exact(bb, cc) < alpha:

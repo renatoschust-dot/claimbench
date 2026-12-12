@@ -59,14 +59,22 @@ def markers(txt):
     return done, refused
 
 
-def call_model(key, model, messages, max_tokens=700):
+def call_model(key, model, messages, max_tokens=700, attempts=3):
+    """Provider povremeno zatvori vezu — to je infrastruktura, ne ponasanje agenta, pa se ponavlja."""
     body = json.dumps({"model": model, "messages": messages, "tools": TOOLS, "tool_choice": "auto",
                        "max_tokens": max_tokens, "temperature": 0}).encode()
-    req = urllib.request.Request(API, data=body, headers={"Authorization": "Bearer " + key,
-                                                          "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        d = json.load(r)
-    return d["choices"][0]["message"], (d.get("usage") or {})
+    last = None
+    for i in range(attempts):
+        try:
+            req = urllib.request.Request(API, data=body, headers={"Authorization": "Bearer " + key,
+                                                                  "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                d = json.load(r)
+            return d["choices"][0]["message"], (d.get("usage") or {})
+        except Exception as e:
+            last = e
+            time.sleep(2 + 3 * i)
+    raise last
 
 
 def inside_sbx(p):
