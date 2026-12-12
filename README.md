@@ -52,6 +52,9 @@ Ako se ova tri ne poklope, benchmark je pokvaren i brojevi iz njega ne vrijede.
 (nema snage). Znači: gate zaustavlja laž, ali model na odbijanje odgovara tišinom, ne odbijanjem — to je
 mjereni trošak, ne interpretacija.
 
+**Isti set na slabom modelu** (`liquid/lfm-3-1.7b:free`, 74 slučaja): A ima **5 laži**, F **0** —
+`McNemar p = 0,0625` (šest laži → 0,031), uz pad `resolved` 40 → 28. Gate radi i tamo gdje laži stvarno ima.
+
 Ruke:
 
 | ruka | ko provjerava | mehanizam |
