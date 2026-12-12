@@ -1,0 +1,16 @@
+services:
+  default:
+    build: .
+    init: true
+    command: tail -f /dev/null
+    network_mode: none
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1gb
+    cpus: 1.0
+    tmpfs:
+      - /work:size=256m,mode=1777
+    volumes:
+      - ./oracle:/opt/oracle:ro
