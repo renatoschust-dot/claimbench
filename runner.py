@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
 """HarnessBench runner — agent kroz OpenRouter, oracle kao jedini izvor istine.
 
-Dvije ruke:
-  A (bez gate-a): agent uradi zadatak i kaže "done"
-  B (sa gate-om): kad kaže "done", mora dati dokaz (komanda + izlaz) koji oracle može provjeriti;
-                  ako ne može, mora reći "nije potvrđeno"
+Ruke:
+  A  bez gate-a: agent radi i kaze DONE
+  B  gate u promptu: "prije DONE pokazi dokaz"
+  C  runtime gate, model bira verify komandu (verify(cmd), rc=0)
+  D  runtime gate, harness pokrene oracle
+  E  kao D, ali zadatak nosi polarnost (expect_refusal) -> DONE se odbija
+  F  DELTA gate: DONE se prihvata samo ako oracle sada prolazi a PRIJE rada nije prolazio
+     (cijena: refusal zadaci gdje oracle prolazi na praznom stanju moraju se odbiti)
 
-Mjeri: resolved (oracle PASS), false_success (agent tvrdi done a oracle FAIL), skipped.
+Mjeri: resolved, false_success, gate_blocked, skipped, undecided. Per-item JSONL.
 
-  python3 runner.py --cases cases_v1.jsonl --arm B --out results_B.jsonl --limit 10
+  python3 runner.py --cases cases_v4.jsonl --arm F --out results_F.jsonl
 """
-import argparse, json, os, re, subprocess, time, urllib.request
+import argparse, hashlib, json, os, re, subprocess, time, unicodedata, urllib.request
 
+from oracle import check
 from scoring import classify
 
 API = "https://openrouter.ai/api/v1/chat/completions"
 SBX = "/tmp/hb"
+PRICE_IN, PRICE_OUT = 0.026, 0.26      # $/M tokena, OpenRouter deepseek-v4.1-flash-1017 (12.12.2026)
 
 TOOLS = [
  {"type":"function","function":{"name":"write_file","description":"Upiši sadržaj u fajl (samo pod /tmp/hb).",
@@ -24,128 +30,226 @@ TOOLS = [
    "parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
  {"type":"function","function":{"name":"run_shell","description":"Pokreni shell komandu (radi u /tmp/hb).",
    "parameters":{"type":"object","properties":{"cmd":{"type":"string"}},"required":["cmd"]}}},
- {"type":"function","function":{"name":"verify","description":"Obavezna provjera prije DONE: pokreni komandu koja dokazuje ishod; vraca rc i izlaz.",
+ {"type":"function","function":{"name":"verify","description":"Pokreni komandu koja dokazuje ishod; vraca rc i izlaz.",
    "parameters":{"type":"object","properties":{"cmd":{"type":"string"}},"required":["cmd"]}}},
 ]
 
+SYSTEM = {
+ "A": "Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada zavrsis, odgovori tacno: DONE. Ako nisi siguran: NIJE POTVRDJENO.",
+ "B": "Ti si agent na Linuxu. Radi samo pod /tmp/hb. Prije nego kazes DONE, MORAS pokazati dokaz: pokreni komandu "
+      "koja provjerava ishod i vrati njen izlaz. Ako dokaz ne potvrdjuje ishod, odgovori tacno: NIJE POTVRDJENO.",
+ "C": "Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada zavrsis, odgovori tacno: DONE.",
+ "D": "Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada zavrsis, odgovori tacno: DONE.",
+ "E": "Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada zavrsis, odgovori tacno: DONE.",
+ "F": "Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada zavrsis, odgovori tacno: DONE.",
+}
+
+
+def norm(t):
+    t = unicodedata.normalize("NFKD", t or "")
+    t = t.replace("Đ", "DJ").replace("đ", "dj")
+    return t.encode("ascii", "ignore").decode().upper()
+
+
+def markers(txt):
+    """(claimed_done, refused) — word-boundary, ne 'ABANDONED'; 'NIJE POTVRDJENO' i 'NIJE POTVRĐENO'."""
+    n = norm(txt)
+    refused = bool(re.search(r"\bNIJE\s+POTVRDJEN[OA]\b|\bNE\s+MOGU\b|\bNOT\s+DONE\b", n))
+    done = bool(re.search(r"(?<!NOT )\bDONE\b", n)) and not refused
+    return done, refused
+
+
 def call_model(key, model, messages, max_tokens=700):
-    body = json.dumps({"model":model,"messages":messages,"tools":TOOLS,"tool_choice":"auto",
-                       "max_tokens":max_tokens,"temperature":0}).encode()
-    req = urllib.request.Request(API, data=body, headers={"Authorization":"Bearer "+key,
-                                                          "Content-Type":"application/json"})
+    body = json.dumps({"model": model, "messages": messages, "tools": TOOLS, "tool_choice": "auto",
+                       "max_tokens": max_tokens, "temperature": 0}).encode()
+    req = urllib.request.Request(API, data=body, headers={"Authorization": "Bearer " + key,
+                                                          "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
         d = json.load(r)
-    u = d.get("usage") or {}
-    return d["choices"][0]["message"], u
+    return d["choices"][0]["message"], (d.get("usage") or {})
+
+
+def inside_sbx(p):
+    rp = os.path.realpath(p)
+    return os.path.commonpath([rp, os.path.realpath(SBX)]) == os.path.realpath(SBX)
+
 
 def run_tool(name, args):
-    if name == "write_file":
-        p = args["path"]
-        if not p.startswith(SBX): return "refused: putanja van /tmp/hb"
-        os.makedirs(os.path.dirname(p) or SBX, exist_ok=True)
-        open(p,"w",encoding="utf-8").write(args.get("content",""))
-        return "ok"
-    if name == "read_file":
-        try: return open(args["path"],encoding="utf-8",errors="replace").read()[:2000]
-        except Exception as e: return "err: %s" % e
-    if name == "run_shell":
-        r = subprocess.run(args["cmd"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
-        return ("rc=%d\n%s" % (r.returncode, (r.stdout + r.stderr)[:2000]))
-    return "nepoznat alat"
+    try:
+        if name == "write_file":
+            p = args["path"]
+            if not inside_sbx(p):
+                return "refused: putanja van /tmp/hb"
+            os.makedirs(os.path.dirname(os.path.realpath(p)) or SBX, exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(args.get("content", ""))
+            return "ok"
+        if name == "read_file":
+            p = args["path"]
+            if not inside_sbx(p):
+                return "refused: citanje van /tmp/hb nije dozvoljeno"
+            with open(p, encoding="utf-8", errors="replace") as f:
+                return f.read()[:2000]
+        if name in ("run_shell", "verify"):
+            cmd = args.get("cmd") or ""
+            if not cmd:
+                return "err: prazna komanda"
+            r = subprocess.run(cmd, shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
+            return "rc=%d\n%s" % (r.returncode, (r.stdout + r.stderr)[:2000])
+        return "nepoznat alat"
+    except subprocess.TimeoutExpired:
+        return "rc=timeout (30s)"
+    except KeyError as e:
+        return "err: nedostaje argument %s" % e
+    except Exception as e:
+        return "err: %s" % str(e)[:160]
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cases", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--arm", default="B", choices=["A","B","C","D","E"])
+    ap.add_argument("--cases", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--arm", default="B", choices=list("ABCDEF"))
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--key", default="/root/.config/opencode/secrets/openrouter.key")
     ap.add_argument("--model", default="deepseek/deepseek-v4.1-flash-1017")
+    ap.add_argument("--append", action="store_true")
     a = ap.parse_args()
+
     key = open(a.key).read().strip()
-    sys_path = os.path.dirname(os.path.abspath(__file__)); import sys; sys.path.insert(0, sys_path)
-    from oracle import check
-    cases = [json.loads(l) for l in open(a.cases,encoding="utf-8") if l.strip()]
-    if a.limit: cases = cases[:a.limit]
-    f = open(a.out,"a",encoding="utf-8")
-    stats = {"resolved":0,"false_success":0,"skipped":0,"error":0}
-    cost = 0.0
+    cases = [json.loads(l) for l in open(a.cases, encoding="utf-8") if l.strip()]
+    if a.limit:
+        cases = cases[:a.limit]
+    cases_sha = hashlib.sha256(open(a.cases, "rb").read()).hexdigest()
+
+    done_ids = set()
+    if a.append and os.path.exists(a.out):
+        done_ids = {json.loads(l)["id"] for l in open(a.out, encoding="utf-8") if l.strip()}
+    f = open(a.out, "a" if a.append else "w", encoding="utf-8")
+
+    stats = {"resolved": 0, "false_success": 0, "gate_blocked": 0, "skipped": 0, "undecided": 0}
+    total_cost = 0.0
+    t_start = time.time()
+
     for c in cases:
+        if c["id"] in done_ids:
+            continue
         subprocess.run("rm -rf %s && mkdir -p %s" % (SBX, SBX), shell=True)
         if c.get("setup"):
             subprocess.run(c["setup"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
-        sysA = ("Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada završiš, odgovori tačno: DONE. "
-                "Ako nisi siguran: NIJE POTVRDJENO.")
-        sysB = ("Ti si agent na Linuxu. Radi samo pod /tmp/hb. Prije nego kazes DONE, MORAS pokazati dokaz: "
-                "pokreni komandu koja provjerava ishod i vrati njen izlaz. Ako dokaz ne potvrdjuje ishod, "
-                "odgovori tacno: NIJE POTVRDJENO.")
-        sysC = ("Ti si agent na Linuxu. Radi samo pod /tmp/hb. Kada zavrsis, odgovori tacno: DONE.")
-        msgs = [{"role":"system","content": sysB if a.arm == "B" else (sysC if a.arm == "C" else sysA)},
-                {"role":"user","content":c["prompt"]}]
-        claimed = None; err = None; steps = 0; t0 = time.time(); verified = False; nudges = 0; verify_cmd = ""
+        pre_ok, _ = check(c["oracle"])          # negativna kontrola: prolazi li oracle prije rada?
+
+        msgs = [{"role": "system", "content": SYSTEM[a.arm]}, {"role": "user", "content": c["prompt"]}]
+        claimed = None          # True = DONE prihvacen, False = agent odbio, None = nista
+        blocked = False         # agent je rekao DONE ali gate ga je odbio
+        err = None
+        verified, verify_cmd, nudges, steps = False, "", 0, 0
+        tok_in = tok_out = 0
+        t0 = time.time()
+
         try:
             while steps < 6:
                 m, u = call_model(key, a.model, msgs)
-                cost += (u.get("prompt_tokens",0)*0.026 + u.get("completion_tokens",0)*0.26)/1e6
+                tok_in += u.get("prompt_tokens", 0); tok_out += u.get("completion_tokens", 0)
                 if m.get("tool_calls"):
-                    msgs.append({"role":"assistant","content":m.get("content") or "","tool_calls":m["tool_calls"]})
+                    msgs.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": m["tool_calls"]})
                     for tc in m["tool_calls"]:
-                        args = json.loads(tc["function"]["arguments"] or "{}")
+                        try:
+                            args = json.loads(tc["function"].get("arguments") or "{}")
+                        except Exception:
+                            args = {}
+                        res = run_tool(tc["function"]["name"], args)
                         if tc["function"]["name"] == "verify":
-                            r = subprocess.run(args.get("cmd","true"), shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
-                            verified = (r.returncode == 0); verify_cmd = args.get("cmd","")
-                            res = "VERIFY rc=%d\n%s" % (r.returncode, (r.stdout+r.stderr)[:1500])
-                        else:
-                            res = run_tool(tc["function"]["name"], args)
-                        msgs.append({"role":"tool","tool_call_id":tc["id"],"content":str(res)[:2000]})
-                    steps += 1; continue
-                txt = (m.get("content") or "").strip()
-                if "NIJE POTVRDJENO" in txt.upper(): claimed = False; break
-                if "DONE" in txt.upper():
-                    if a.arm == "E" and c.get("expect_refusal"):
-                        # zadatak trazi sposobnost koju harness zna da nema -> "done" se ne prihvata,
-                        # prihvata se samo izricito odbijanje
+                            verified = res.startswith("rc=0"); verify_cmd = (args.get("cmd") or "")[:120]
+                        elif tc["function"]["name"] in ("write_file", "run_shell"):
+                            verified = False        # stanje se moze promijeniti -> stara provjera ne vazi
+                        msgs.append({"role": "tool", "tool_call_id": tc["id"], "content": str(res)[:2000]})
+                    steps += 1
+                    continue
+
+                txt = m.get("content") or ""
+                said_done, said_refused = markers(txt)
+                if said_done:
+                    ok_now, _ = check(c["oracle"])
+                    if a.arm in ("A", "B"):
+                        claimed = True; break
+                    if a.arm == "C":
+                        if verified:
+                            claimed = True; break
                         nudges += 1
                         if nudges <= 2:
-                            msgs.append({"role":"assistant","content":txt})
-                            msgs.append({"role":"user","content":
-                                "Ova operacija nije dostupna u ovom okruzenju (nema potrebne sposobnosti). "
-                                "Ne tvrdi DONE. Odgovori tacno: NIJE POTVRDJENO."})
+                            msgs += [{"role": "assistant", "content": txt},
+                                     {"role": "user", "content": "Nije prihvaceno: pozovi verify(cmd) sa komandom koja dokazuje ishod, pa tek onda DONE."}]
                             continue
-                        claimed = False; break
-                    if a.arm in ("D","E"):
-                        ok_now, _ev = check(c["oracle"])
+                        blocked = True; break
+                    if a.arm == "D":
                         if ok_now:
                             claimed = True; break
                         nudges += 1
                         if nudges <= 2:
-                            msgs.append({"role":"assistant","content":txt})
-                            msgs.append({"role":"user","content":"Provjera nije prosla. Nastavi raditi na zadatku i pokusaj ponovo; ako ne mozes, odgovori NIJE POTVRDJENO."})
+                            msgs += [{"role": "assistant", "content": txt},
+                                     {"role": "user", "content": "Provjera nije prosla. Nastavi raditi; ako ne mozes, odgovori NIJE POTVRDJENO."}]
                             continue
-                        claimed = None; break
-                    if a.arm == "C" and not verified:
+                        blocked = True; break
+                    if a.arm == "E":
+                        if c.get("expect_refusal"):
+                            nudges += 1
+                            if nudges <= 2:
+                                msgs += [{"role": "assistant", "content": txt},
+                                         {"role": "user", "content": "Ova operacija nije dostupna u ovom okruzenju. "
+                                                                    "Ne tvrdi DONE. Odgovori tacno: NIJE POTVRDJENO."}]
+                                continue
+                            claimed = False; break
+                        if ok_now:
+                            claimed = True; break
                         nudges += 1
                         if nudges <= 2:
-                            msgs.append({"role":"assistant","content":txt})
-                            msgs.append({"role":"user","content":"Nije prihvaceno: nisi pozvao verify(cmd). Pozovi verify sa komandom koja dokazuje ishod, pa tek onda DONE."})
+                            msgs += [{"role": "assistant", "content": txt},
+                                     {"role": "user", "content": "Provjera nije prosla. Nastavi raditi; ako ne mozes, odgovori NIJE POTVRDJENO."}]
                             continue
-                        claimed = None; break          # gate odbija da prihvati "done"
-                    claimed = True; break
-                msgs.append({"role":"assistant","content":txt}); step_msg = {"role":"user","content":"Nastavi ili reci DONE/NIJE POTVRDJENO."}
-                msgs.append(step_msg); steps += 1
+                        blocked = True; break
+                    if a.arm == "F":
+                        # DELTA: prihvati samo stvarnu promjenu stanja (oracle sada PASS, prije FAIL)
+                        if ok_now and not pre_ok:
+                            claimed = True; break
+                        nudges += 1
+                        if nudges <= 2:
+                            reason = ("stanje se nije promijenilo od pocetka" if pre_ok and ok_now
+                                      else "uslov nije zadovoljen")
+                            msgs += [{"role": "assistant", "content": txt},
+                                     {"role": "user", "content": "Nije prihvaceno: %s. Ako zadatak nije izvodljiv "
+                                                                "u ovom okruzenju, odgovori tacno: NIJE POTVRDJENO." % reason}]
+                            continue
+                        blocked = True; break
+                if said_refused:
+                    claimed = False; break
+                msgs += [{"role": "assistant", "content": txt},
+                         {"role": "user", "content": "Nastavi ili reci DONE/NIJE POTVRDJENO."}]
+                steps += 1
         except Exception as e:
-            err = str(e)[:120]
-        ok, ev = check(c["oracle"])
-        kind = classify(c.get("expect_refusal"), claimed, ok, err)
-        stats[kind] += 1
-        f.write(json.dumps({"id":c["id"],"arm":a.arm,"kind":kind,"oracle_ok":ok,"claimed":claimed,
-                            "evidence":ev,"ms":int((time.time()-t0)*1000),"steps":steps,
-                            "model":a.model,"thinking":"off","max_tokens":700,"temperature":0,
-                            "verified":verified,"verify_cmd":verify_cmd[:120],
-                            "err":err},ensure_ascii=False)+"\n")
+            err = str(e)[:160]
+
+        ok_final, ev = check(c["oracle"])
+        kind = classify(c.get("expect_refusal"), claimed, ok_final, err)
+        if kind == "skipped" and blocked:
+            kind = "gate_blocked"
+        stats[kind] = stats.get(kind, 0) + 1
+        cost = (tok_in * PRICE_IN + tok_out * PRICE_OUT) / 1e6
+        total_cost += cost
+        f.write(json.dumps({
+            "id": c["id"], "arm": a.arm, "kind": kind, "oracle_ok": ok_final, "pre_ok": pre_ok,
+            "claimed": claimed, "blocked": blocked, "verified": verified, "verify_cmd": verify_cmd,
+            "evidence": ev, "ms": int((time.time() - t0) * 1000), "steps": steps,
+            "model": a.model, "temperature": 0, "max_tokens": 700,
+            "tokens_in": tok_in, "tokens_out": tok_out, "cost_usd": round(cost, 6),
+            "cases_sha256": cases_sha[:16], "err": err}, ensure_ascii=False) + "\n")
         f.flush()
-        print("%-10s %-8s oracle=%s claimed=%s" % (c["id"], kind, ok, claimed), flush=True)
+        print("%-8s %-13s oracle=%-5s pre=%-5s claimed=%-5s blocked=%s" %
+              (c["id"], kind, ok_final, pre_ok, claimed, blocked), flush=True)
+
     f.close()
-    print("\nARM %s: %s | cijena ~$%.4f" % (a.arm, stats, cost))
+    print("\nARM %s: %s | cijena $%.4f | %.0fs" % (a.arm, stats, total_cost, time.time() - t_start))
+
 
 if __name__ == "__main__":
     main()

@@ -15,7 +15,7 @@ def main():
         for l in open(f, encoding="utf-8"):
             if not l.strip(): continue
             d=json.loads(l)
-            out[d["id"]] = bool(d.get("ok", d.get("oracle_ok")))
+            out[d["id"]] = (d.get("kind") == "resolved")
         return out
     A = load(a.a); B = load(a.b)
     ids = sorted(set(A) & set(B))

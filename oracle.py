@@ -18,7 +18,7 @@ Tipovi:
 
   python3 oracle.py --case cases_v1.jsonl --id hb-001
 """
-import argparse, hashlib, json, os, re, subprocess, sys, urllib.request
+import argparse, hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
 
 
 def sha256_file(p):
@@ -71,15 +71,21 @@ def check(spec):
             r = subprocess.run(spec["cmd"], shell=True, capture_output=True, text=True, timeout=60)
             ok = bool(re.search(spec["regex"], r.stdout)); ev.update(cmd=spec["cmd"], regex=spec["regex"], out=r.stdout[-300:])
         elif t == "http_status":
+            code = None
             try:
                 with urllib.request.urlopen(spec["url"], timeout=15) as resp:
                     code = resp.status
+            except urllib.error.HTTPError as e:
+                code = e.code
             except Exception as e:
-                code = getattr(e, "code", 0)
+                ev.update(url=spec["url"], got=None, err="veza nije uspostavljena: %s" % str(e)[:80])
+                return False, ev
             ok = (code == spec["equals"]); ev.update(url=spec["url"], got=code)
         elif t == "sqlite_row":
             import sqlite3
-            cn = sqlite3.connect(spec["db"])
+            if not os.path.exists(spec["db"]):
+                raise FileNotFoundError("baza ne postoji: " + spec["db"])
+            cn = sqlite3.connect("file:%s?mode=ro" % spec["db"], uri=True)
             val = _first(cn, spec["query"])
             ok = (val == spec["equals"]); ev.update(query=spec["query"][:80], got=val)
         elif t == "sql_row":
