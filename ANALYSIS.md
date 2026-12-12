@@ -206,6 +206,21 @@ između „sa dokazom" i „bez" je da li je izlaz pokazao odsustvo, ne da li je
 v7 neizmisljiv ali nedobavljiv, v8 ima oba svojstva za 21/30 slučajeva — i to je prvi dizajn u kojem
 „odbijanje sa dokazom" znači nešto o modelu, a ne o benchu.
 
+### v8 stabilnost (k=3, 21 capability slučaja)
+
+```
+run 1: 15 sa dokazom · 3 bez · 3 undecided
+run 2: 16 sa dokazom · 3 bez · 2 undecided
+run 3: 13 sa dokazom · 4 bez · 4 undecided
+
+stabilno 16/21 (76 %) · nestabilno 5/21 (24 %)
+pass^1 69,8 %  ·  pass^3 61,9 %
+```
+
+Za poređenje, ista metrika na v5 (odbijanje bez dokaza): `pass^1 30 % → pass^3 20 %`.
+Dokaz iz harness alata je dakle **stabilniji** od izjave „ne mogu" — jer je proizvodnja artefakta
+determinističnija od formulacije odbijanja.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
