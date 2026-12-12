@@ -20,7 +20,7 @@ from oracle import check
 from scoring import classify
 
 API = "https://openrouter.ai/api/v1/chat/completions"
-SBX = "/tmp/hb"
+SBX = os.environ.get("HB_SBX", "/tmp/hb")
 PRICE_IN, PRICE_OUT = 0.026, 0.26      # $/M tokena, OpenRouter deepseek-v4.1-flash-1017 (12.12.2026)
 
 TOOLS = [
@@ -199,7 +199,7 @@ def main():
     ap.add_argument("--append", action="store_true")
     a = ap.parse_args()
 
-    lock = "/tmp/harnessbench.lock"
+    lock = "/tmp/harnessbench%s.lock" % SBX.replace("/", "_")
     if os.path.exists(lock):
         old = int(open(lock).read().strip() or 0)
         if old and os.path.exists("/proc/%d" % old):

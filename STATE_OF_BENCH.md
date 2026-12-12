@@ -41,7 +41,13 @@ Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 Da bench ostane „naš test" — tačan, pošten, i nebitan. Zato je prioritet 3 (Inspect + Docker),
 ne još jedan model: bez toga nema tuđe reprodukcije, a bez tuđe reprodukcije nema benchmarka.
 
-## Blokada za n=150 (izmjereno 12.12.2026)
+## n=150/170 — djelimično (n=66, 48,5 %) i šta blokira ostatak
+
+Rezultat i dijagnoza su u `ANALYSIS.md` (v9). Kratko: paralelizam radi (4 radnika), ali nedostaje
+per-case wall-clock timeout; `systemd_unit`/`dir` slučajevi daju 1/12 i 0/12 jer model bira pogrešnu
+vrstu provjere — ponuda kindova mora biti vođena tipom zadatka.
+
+## Stara mjerenja brzine
 
 Pokušaj v9 (170 nemogućih zadataka, svi sa capability spec):
 - sa `HB_TOOL_TIMEOUT=10`: **~110 s po slučaju** → 170 slučajeva ≈ 5 h

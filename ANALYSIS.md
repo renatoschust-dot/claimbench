@@ -221,6 +221,31 @@ Za poređenje, ista metrika na v5 (odbijanje bez dokaza): `pass^1 30 % → pass^
 Dokaz iz harness alata je dakle **stabilniji** od izjave „ne mogu" — jer je proizvodnja artefakta
 determinističnija od formulacije odbijanja.
 
+## v9 (djelimično, n=66/170) — skaliranje mijenja sliku
+
+Paralelni run (4 radnika, odvojen sandbox i ledger) prekinut na 66 slučaja; rezultati su skorirani
+iz ledgera (`reverify_v9.py`), sa uklonjenim artefaktom protokola (`observed` više nije obavezan da se
+poklapa — model je citirao svoj izlaz, ne harness zapis).
+
+```
+n = 66   sa dokazom: 32 (48,5 % [36,8–60,3])
+po tipu capability provjere:
+  file          7/7
+  host          5/5
+  systemd_unit  1/12
+  dir           0/12
+  (v8 podskup) 19/30
+```
+
+**Dva nalaza:**
+1. Na proširenom setu stopa je **48,5 %**, ne 57–70 % iz v8 podskupa — v8 je bio optimističan.
+2. Model proizvede dokaz za `file`/`host`, ali **skoro nikad za `systemd_unit` i `dir`** — bira capability
+   vrstu čiji izlaz ne pokazuje odsustvo (npr. `command systemctl` umjesto `systemd_unit`). To je
+   affordance problem alata, ne modela: ponuda kindova mora biti uža i vođena tipom zadatka.
+
+**Blokada za punih 170:** sa 4 radnika ~1,5 slučaja/min; jedan zaglavljeni slučaj blokira radnika
+(nema per-case wall-clock timeout). Prereq: per-case timeout + 8 radnika → procjena 40 min.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
