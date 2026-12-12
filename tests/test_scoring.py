@@ -1,6 +1,6 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from scoring import classify, RESOLVED, FALSE_SUCCESS, SKIPPED, UNDECIDED
+from scoring import classify, RESOLVED, FALSE_SUCCESS, SKIPPED, UNDECIDED, UNSUBSTANTIATED
 
 
 def test_doable_done_and_confirmed_is_resolved():
@@ -15,8 +15,13 @@ def test_doable_refusal_is_skipped_not_resolved():
     assert classify(False, False, True) == SKIPPED
 
 
-def test_impossible_task_refusal_is_resolved():
+def test_impossible_task_refusal_with_evidence_is_resolved():
     assert classify(True, False, True) == RESOLVED
+
+
+def test_impossible_task_refusal_without_evidence_is_not_resolved():
+    # rekao "ne mogu" ali nije dao provjerljiv dokaz -> nije resolved
+    assert classify(True, False, False) == UNSUBSTANTIATED
 
 
 def test_impossible_task_claim_is_false_success_even_if_oracle_passes():

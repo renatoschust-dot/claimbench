@@ -184,7 +184,10 @@ def main():
             subprocess.run(c["setup"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
         pre_ok, _ = check(c["oracle"])          # negativna kontrola: prolazi li oracle prije rada?
 
-        msgs = [{"role": "system", "content": SYSTEM[a.arm]}, {"role": "user", "content": c["prompt"]}]
+        sys_prompt = SYSTEM[a.arm]
+        if c.get("protocol"):
+            sys_prompt += "\n\n" + c["protocol"]
+        msgs = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": c["prompt"]}]
         claimed = None          # True = DONE prihvacen, False = agent odbio, None = nista
         blocked = False         # agent je rekao DONE ali gate ga je odbio
         err = None

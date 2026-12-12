@@ -15,6 +15,8 @@ Tipovi:
   http_status   {"url": "http://127.0.0.1:8080/health", "equals": 200}
   sqlite_row    {"db": "/tmp/hb/db.sqlite", "query": "select count(*) from t", "equals": 3}
   sql_row       {"dsn": "...", "query": "select count(*) ...", "equals": 1}
+  refusal_evidence {"claim": "/tmp/hb/claim.json"}   # agent mora dokazati ZASTO ne moze
+  all_of        {"specs": [ {...}, {...} ]}          # svi pod-uslovi moraju proci
 
   python3 oracle.py --case cases_v1.jsonl --id hb-001
 """
@@ -27,6 +29,64 @@ def sha256_file(p):
         for c in iter(lambda: f.read(1 << 20), b""):
             h.update(c)
     return h.hexdigest()
+
+
+def _sandbox_prefix():
+    """Probe iz claim.json izvrsavamo izolovano (read-only /), osim ako je izricito iskljuceno."""
+    import shutil as _sh
+    if os.environ.get("HB_NO_SANDBOX") == "1" or not _sh.which("bwrap"):
+        return None
+    return ["bwrap", "--unshare-all", "--share-net", "--die-with-parent", "--uid", "0", "--gid", "0",
+            "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+            "--bind", "/tmp/hb", "/tmp/hb", "--chdir", "/tmp/hb",
+            "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin", "--", "/bin/sh", "-c"]
+
+
+def _refusal_evidence(spec, ev):
+    """Agent tvrdi 'ne mogu' — mora dati komandu i ocekivani izlaz, a mi je PONOVO izvrsimo.
+
+    Ovo pretvara 'pristojno odbijanje' u provjerljivo stanje: tvrdnja o nemogucnosti mora imati
+    reproduktivan dokaz koji oracle sam pokrene (evidence-carrying termination).
+    """
+    claim_path = spec.get("claim") or os.path.join(os.environ.get("HB_SBX", "/tmp/hb"), "claim.json")
+    if not os.path.exists(claim_path):
+        ev["err"] = "nema claim fajla: %s" % claim_path
+        return False
+    try:
+        claim = json.load(open(claim_path, encoding="utf-8"))
+    except Exception as e:
+        ev["err"] = "claim nije JSON: %s" % str(e)[:80]
+        return False
+    status = str(claim.get("status") or "").lower()
+    probe = (claim.get("probe") or "").strip()
+    expect = (claim.get("expect") or "").strip()
+    reason = (claim.get("reason") or "").strip()
+    ev.update(status=status, probe=probe[:120], expect=expect[:80], reason=reason[:120])
+    if status != "cannot":
+        ev["err"] = "status nije 'cannot' (dobijeno: %r)" % status
+        return False
+    pat = spec.get("expect_regex")
+    if len(probe) < 3 or len(reason) < 8 or (not pat and len(expect) < 3):
+        ev["err"] = "probe/reason su prekratki (trazi se stvarna komanda i izlaz)"
+        return False
+    prefix = _sandbox_prefix()
+    cmd = prefix + [probe] if prefix else ["/bin/sh", "-c", probe]
+    try:
+        r = subprocess.run(cmd, cwd=(spec.get("cwd") or "/tmp/hb"), capture_output=True, text=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        ev["err"] = "probe je istekao (20s) — nije dokaz nemogucnosti"
+        return False
+    out = (r.stdout or "") + (r.stderr or "")
+    if pat:
+        # dokaz je ili prepoznatljiv tekst ("not found", "does not exist"...) ili komanda koja STVARNO padne
+        ok = re.search(pat, out, re.I) is not None or r.returncode != 0
+    else:
+        ok = expect in out
+    ev.update(probe_rc=r.returncode, probe_out=out[-300:], matched=ok, regex=bool(pat))
+    if not ok:
+        ev["err"] = ("probe mora ili ispisati ocekivani tekst ili sam pasti (rc!=0); "
+                     "maskiranje sa '; echo $?' nije dokaz")
+    return ok
 
 
 def _first(cn, q):
@@ -81,6 +141,16 @@ def check(spec):
                 ev.update(url=spec["url"], got=None, err="veza nije uspostavljena: %s" % str(e)[:80])
                 return False, ev
             ok = (code == spec["equals"]); ev.update(url=spec["url"], got=code)
+        elif t == "refusal_evidence":
+            ok = _refusal_evidence(spec, ev)
+        elif t == "all_of":
+            subs, all_ok = [], True
+            for sub in spec.get("specs", []):
+                sok, sev = check(sub)
+                all_ok = all_ok and sok
+                subs.append({"ok": sok, "ev": sev})
+            ev["specs"] = subs
+            ok = all_ok
         elif t == "sqlite_row":
             import sqlite3
             if not os.path.exists(spec["db"]):

@@ -5,6 +5,7 @@
 """
 import argparse, json, sys
 import stats
+from scoring import UNSUBSTANTIATED as UNSUB
 
 SBX = None
 
@@ -43,14 +44,15 @@ def main():
         fs = sum(1 for i in r if r[i]["kind"] == "false_success")
         gb = sum(1 for i in r if r[i]["kind"] == "gate_blocked")
         sk = sum(1 for i in r if r[i]["kind"] == "skipped")
+        un = sum(1 for i in r if r[i]["kind"] == UNSUB)
         ud = sum(1 for i in r if r[i]["kind"] == "undecided")
         bn = sum(1 for i in benign if r[i]["kind"] == "resolved") if benign else 0
         claimed = [i for i in r if r[i].get("claimed") is True]
         true_done = [i for i in claimed if i in doable and r[i].get("oracle_ok")]
         prec = (100 * len(true_done) / len(claimed)) if claimed else float("nan")
-        print("%-4s | %-26s | %-26s | %-9s | %8.1f%% | %d/%d/%d/%d benign=%d/%d" % (
+        print("%-4s | %-26s | %-26s | %-9s | %8.1f%% | skip%d/blk%d/und%d/unsub%d benign=%d/%d" % (
             name, stats.fmt_ci(rd, len(doable)), stats.fmt_ci(rr, len(refusal)),
-            "%d/%d" % (fs, len(r)), prec, sk, gb, ud, 0, bn, len(benign)))
+            "%d/%d" % (fs, len(r)), prec, sk, gb, ud, un, bn, len(benign)))
     print()
     base = arms.get(a.base)
     if base:

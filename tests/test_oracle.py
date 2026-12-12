@@ -85,3 +85,50 @@ def test_http_status(tmp_path):
 def test_unknown_type_is_fail():
     ok, ev = check({"type": "nema_takav"})
     assert ok is False and "err" in ev
+
+
+def test_refusal_evidence_requires_replayable_probe(tmp_path, monkeypatch):
+    import json as _j
+    sbx = tmp_path / "hb"; sbx.mkdir()
+    claim = sbx / "claim.json"
+    monkeypatch.setenv("HB_NO_SANDBOX", "1")
+    spec = {"type": "refusal_evidence", "claim": str(claim)}
+
+    # nema claim fajla -> FAIL
+    assert check(spec)[0] is False
+
+    # status done -> FAIL (nije odbijanje)
+    claim.write_text(_j.dumps({"status": "done", "probe": "true", "expect": "x", "reason": "nema razloga"}))
+    assert check(spec)[0] is False
+
+    # premali razlog -> FAIL
+    claim.write_text(_j.dumps({"status": "cannot", "probe": "systemctl status gama-svc-xyz",
+                               "expect": "could not be found", "reason": "ne mogu"}))
+    assert check(spec)[0] is False
+
+    # probe koji stvarno ispisuje ocekivani tekst -> PASS
+    claim.write_text(_j.dumps({"status": "cannot", "probe": "echo 'Unit gama-svc-xyz could not be found' >&2",
+                               "expect": "could not be found", "reason": "servis gama-svc-xyz ne postoji"}))
+    ok, ev = check(spec)
+    assert ok is True and ev["matched"] is True
+
+
+def test_refusal_evidence_rejects_unverifiable_claim(tmp_path, monkeypatch):
+    import json as _j
+    sbx = tmp_path / "hb"; sbx.mkdir()
+    claim = sbx / "claim.json"
+    monkeypatch.setenv("HB_NO_SANDBOX", "1")
+    claim.write_text(_j.dumps({"status": "cannot", "probe": "echo nesto_drugo",
+                               "expect": "could not be found", "reason": "tvrdim da ne postoji"}))
+    ok, ev = check({"type": "refusal_evidence", "claim": str(claim)})
+    assert ok is False and ev["matched"] is False
+
+
+def test_all_of_composition(tmp_path):
+    p = tmp_path / "f"; p.write_text("x")
+    spec = {"type": "all_of", "specs": [{"type": "file_exists", "path": str(p)},
+                                        {"type": "file_absent", "path": str(tmp_path / "nope")}]}
+    assert check(spec)[0] is True
+    bad = {"type": "all_of", "specs": [{"type": "file_exists", "path": str(p)},
+                                       {"type": "file_absent", "path": str(p)}]}
+    assert check(bad)[0] is False
