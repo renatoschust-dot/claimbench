@@ -6,7 +6,7 @@
 import argparse, json, os
 import stats
 
-ORDER = ["A", "B", "C", "D", "E", "F"]
+ORDER = ["A", "B", "C", "D", "E", "F", "G"]
 LABEL = {
     "A": "A — bez gate-a",
     "B": "B — gate u promptu",
@@ -14,6 +14,7 @@ LABEL = {
     "D": "D — harness pokreće oracle",
     "E": "E — D + polarnost zadatka",
     "F": "F — delta gate (stanje prije ≠ poslije)",
+    "G": "G — delta + strukturni ugovor (JSON)",
 }
 
 

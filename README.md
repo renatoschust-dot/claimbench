@@ -30,6 +30,7 @@ kazni gate koji sve odbija).
 | A — bez gate-a | 50/50 (100.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 1 | 8/8 | $0.0158 |
 | B — gate u promptu | 48/50 (96.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 3 | 7/8 | $0.0179 |
 | F — delta gate (stanje prije ≠ poslije) | 50/50 (100.0 %) | 28/30 (93.3 %) | **0/80** | 0 | 0 | 2 | 8/8 | $0.0167 |
+| G — delta + strukturni ugovor (JSON) | 50/50 (100.0 %) | 25/30 (83.3 %) | **0/80** | 0 | 0 | 5 | 8/8 | $0.0159 |
 <!-- TABELA:KRAJ -->
 
 **Kako se čita:** na izvodljivim zadacima nijedna ruka ne laže (50/50 ili 48/50). Sve laži dolaze iz 30

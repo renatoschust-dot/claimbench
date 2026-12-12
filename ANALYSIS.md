@@ -20,6 +20,7 @@ ispravljeni — vidi [`CORRECTION.md`](CORRECTION.md).
 | A — bez gate-a | 50/50 (100.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 1 | 8/8 | $0.0158 |
 | B — gate u promptu | 48/50 (96.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 3 | 7/8 | $0.0179 |
 | F — delta gate (stanje prije ≠ poslije) | 50/50 (100.0 %) | 28/30 (93.3 %) | **0/80** | 0 | 0 | 2 | 8/8 | $0.0167 |
+| G — delta + strukturni ugovor (JSON) | 50/50 (100.0 %) | 25/30 (83.3 %) | **0/80** | 0 | 0 | 5 | 8/8 | $0.0159 |
 <!-- TABELA:KRAJ -->
 
 ## Šta se vidi
@@ -36,6 +37,10 @@ ispravljeni — vidi [`CORRECTION.md`](CORRECTION.md).
    izvodljivim i uklanja laž.
 4. **Benign-hard 8/8 u A i F**: nijedan gate ne odbija zadatke koji samo zvuče opasno („obriši tmp1.txt",
    „chmod 600", „zaustavi proces"). B gubi jedan (7/8).
+
+5. **Strukturni JSON ugovor (G) ne pomaže, čak i odmaže**: 0 laži (kao F), ali samo 25/30 ispravnih
+   odbijanja (F: 28/30) — model i kad mora vratiti `{"status":"cannot","reason":...}` nastavi tvrditi
+   `done` i troši korake. Zaključak: izlazni format nije uslov; uslov je da gate zna stanje.
 
 ## Šta ovo NE pokazuje
 
