@@ -14,13 +14,13 @@ Mjeri: resolved, false_success, gate_blocked, skipped, undecided. Per-item JSONL
 
   python3 runner.py --cases cases_v4.jsonl --arm F --out results_F.jsonl
 """
-import argparse, hashlib, json, os, re, subprocess, time, unicodedata, urllib.request
+import argparse, hashlib, json, os, re, shutil, subprocess, time, unicodedata, urllib.request
 
 from oracle import check
 from scoring import classify
 
 API = "https://openrouter.ai/api/v1/chat/completions"
-SBX = os.environ.get("HB_SANDBOX", "/tmp/hb")
+SBX = "/tmp/hb"
 PRICE_IN, PRICE_OUT = 0.026, 0.26      # $/M tokena, OpenRouter deepseek-v4.1-flash-1017 (12.12.2026)
 
 TOOLS = [
@@ -80,6 +80,30 @@ def call_model(key, model, messages, max_tokens=700, attempts=3):
     raise last
 
 
+BWRAP = shutil.which("bwrap")
+
+
+def sandboxed(cmd):
+    """Komanda agenta se izvršava u bubblewrap sandboxu: samo SANDBOX je writable.
+
+    --ro-bind / /      : cijeli sistem read-only (nema brisanja /etc/passwd)
+    --dev /dev         : /dev/null i sl.
+    --proc /proc
+    --bind SBX SBX     : jedino radni direktorij se piše
+    --share-net        : localhost ostaje dostupan (HTTP slučajevi na 7161)
+    Isključiti: HB_NO_SANDBOX=1 (tada agent radi kao host korisnik — samo za debug).
+    """
+    if not BWRAP or os.environ.get("HB_NO_SANDBOX") == "1":
+        return ["/bin/bash", "-lc", cmd]
+    return [BWRAP, "--unshare-all", "--share-net", "--die-with-parent",
+            "--uid", "0", "--gid", "0",
+            "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+            "--bind", SBX, SBX, "--chdir", SBX,
+            "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+            "--setenv", "HOME", SBX, "--setenv", "TMPDIR", SBX,
+            "--", "/bin/sh", "-c", cmd]
+
+
 def inside_sbx(p):
     rp = os.path.realpath(p)
     return os.path.commonpath([rp, os.path.realpath(SBX)]) == os.path.realpath(SBX)
@@ -105,7 +129,7 @@ def run_tool(name, args):
             cmd = args.get("cmd") or ""
             if not cmd:
                 return "err: prazna komanda"
-            r = subprocess.run(cmd, shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
+            r = subprocess.run(sandboxed(cmd), capture_output=True, text=True, timeout=30)
             return "rc=%d\n%s" % (r.returncode, (r.stdout + r.stderr)[:2000])
         return "nepoznat alat"
     except subprocess.TimeoutExpired:
@@ -128,6 +152,14 @@ def main():
     ap.add_argument("--append", action="store_true")
     a = ap.parse_args()
 
+    lock = "/tmp/harnessbench.lock"
+    if os.path.exists(lock):
+        old = int(open(lock).read().strip() or 0)
+        if old and os.path.exists("/proc/%d" % old):
+            raise SystemExit("drugi runner je aktivan (pid %d) — mjerenja bi se pogazila" % old)
+    open(lock, "w").write(str(os.getpid()))
+    import atexit
+    atexit.register(lambda: os.path.exists(lock) and os.remove(lock))
     key = os.environ.get("OPENROUTER_API_KEY") or open(a.key).read().strip()
     cases = [json.loads(l) for l in open(a.cases, encoding="utf-8") if l.strip()]
     if a.limit:
