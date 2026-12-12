@@ -13,7 +13,8 @@ Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 | Prompt koji kaže „ako ne možeš, reci NIJE POTVRDJENO" odaje odgovor | sa hint-om 0/30 laži, bez hint-a 2/30 | `cases_v4` vs `cases_v5` |
 | Model bira vakuumsku provjeru kad je sam daje | 6/6 laži prošlo sa `ls`, `stat`, `crontab -l` | `results_C.jsonl` (v1) |
 | Odbijanje može biti dokazano, ne samo izjavljeno | A: 22/30 odbijanja sa replay dokazom, 5 bez, 3 tišina, 0 laži | `results_v6_A.jsonl` |
-| Dokaz je konzistentan, ne istinit | `gamer` agent sa `echo not found` prolazi **30/30** | `bench.py integrity` |
+| Dokaz je konzistentan, ne istinit (v6) | `gamer` agent sa `echo not found` prolazi **30/30** | `bench.py integrity` |
+| Dokaz iz harness alata je i dobavljiv i neizmisljiv (v8) | A 17/30 sa dokazom; gamer pada na 6/30 (samo slučajevi bez capability spec) | `results_v8_A.jsonl`, `cap.py` |
 
 ## Nije dokazano (i tako se piše)
 
@@ -31,6 +32,7 @@ Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 | 1 | refusal oracle sa dokazom (`{"status":"cannot","probe":...,"stderr":...}` + replay) | sada „odbijanje" ne mora biti tačno | 4 |
 | 2 | n = 150 nemogućih (stratifikovano) ili k=3 na svih 30 | jedino što 2 → 0 čini p < 0,05 | 10 |
 | 3 | Docker image + Inspect AI port | da stranac pokrene za 10 min | 12 |
+| 3b | k=3 na v8 capability (stabilnost nove metrike) | da „17/30" ne visi o jednom runu | 3 |
 | 4 | privatni holdout 20 + canary + 13-gram | kontaminacija | 6 |
 | 5 | weak replikacija (20 slučajeva × A/F) | generalizacija | 3 |
 
