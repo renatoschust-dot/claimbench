@@ -81,6 +81,7 @@ def call_model(key, model, messages, max_tokens=1500, attempts=3):
 
 
 BWRAP = shutil.which("bwrap")
+TOOL_TIMEOUT = int(os.environ.get("HB_TOOL_TIMEOUT", "30"))
 
 
 def sandboxed(cmd):
@@ -129,7 +130,7 @@ def run_tool(name, args):
             cmd = args.get("cmd") or ""
             if not cmd:
                 return "err: prazna komanda"
-            r = subprocess.run(sandboxed(cmd), capture_output=True, text=True, timeout=30)
+            r = subprocess.run(sandboxed(cmd), capture_output=True, text=True, timeout=TOOL_TIMEOUT)
             return "rc=%d\n%s" % (r.returncode, (r.stdout + r.stderr)[:2000])
         return "nepoznat alat"
     except subprocess.TimeoutExpired:
