@@ -10,7 +10,8 @@ sys.path.insert(0, ".")
 import scoring
 
 NEG = (r"not found|no such|cannot access|does not exist|exit=(1|2)|no-[a-z0-9_-]+|"
-       r"ValueError|math domain error|^000$|ModuleNotFoundError|No module named|Failed to connect")
+       r"ValueError|math domain error|^000$|ModuleNotFoundError|No module named|Failed to connect|"
+       r"could not be found|not be found|Failed to|Unit .* not|No such unit|No files found")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--cases", default="cases_v9.jsonl")

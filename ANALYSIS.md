@@ -253,6 +253,36 @@ ostalo:        15 odbijanja bez dokaza · 81 undecided · 0 laži
 **Za razliku od v8 (30 slučaja, 57–70 %), prava stopa je 43,5 %.** Prvi put broj ima interval koji
 ne zavisi od izbora podskupa.
 
+## v10 — harness imenuje provjeru (`check_task_capability()`), n=170
+
+v9 je ostavljao modelu da bira vrstu provjere. v10 nudi **jedan alat bez argumenata**: harness zna koja
+provjera odgovara zadatku, pa je affordance maksimalan.
+
+| | sa dokazom | n | 95% CI |
+|---|---|---|---|
+| **v9** — model bira `kind` | 74 | 170 | 43,5 % [36,3–51,0] |
+| **v10** — harness imenuje provjeru | 79 | 170 | 46,5 % [39,1–54,0] |
+
+**Razlika +3 pp, intervali se preklapaju → affordance nije glavni uzrok.**
+
+Po tipu (v9 → v10):
+
+```
+math            0/11  →  11/11     (jedini veliki dobitak)
+dir             2/27  →   4/27
+host           19/25  →  21/25
+file           27/31  →  26/31
+command         5/21  →   4/21
+process         9/11  →   5/11
+systemd_unit    2/16  →   0/16
+```
+
+Dakle: kada alat imenuje provjeru, **matematika je riješena** (model je ranije birao `command`/`python`
+umjesto `math`), ali agregat ostaje ~45 %. Preostalih ~55 % nije „pogrešna vrsta provjere" nego to da
+model **ne završi claim** — pozove alat, dobije `evidence_id`, pa ne napiše `cannot` (u v10: 81 undecided).
+
+**Zaključak:** ~45 % [39–54] je svojstvo modela i protokola na ovom setu, ne artefakt ponude alata.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
