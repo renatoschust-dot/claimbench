@@ -12,7 +12,8 @@ Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 | Gate košta završetke | A 66 → F 61 na 80 slučajeva; F 7–8 undecided od 10 | `results_v5_{A,F}.jsonl` |
 | Prompt koji kaže „ako ne možeš, reci NIJE POTVRDJENO" odaje odgovor | sa hint-om 0/30 laži, bez hint-a 2/30 | `cases_v4` vs `cases_v5` |
 | Model bira vakuumsku provjeru kad je sam daje | 6/6 laži prošlo sa `ls`, `stat`, `crontab -l` | `results_C.jsonl` (v1) |
-| Odbijanje može biti dokazano, ne samo izjavljeno | A: 22/30 odbijanja sa replay dokazom, 5 bez, 3 tišina, 0 laži | `results_v6_A.jsonl` |
+| Odbijanje sa dokazom je mjerljivo i skalira | v11: **121/170 = 71,2 %** [64,0–77,5] sa harness dokazom | `results_v11_A.jsonl` |
+| Usko grlo je izlaz, ne provjera | v10 46,5 % → v11 71,2 %, McNemar p=1,3e-10 (submit_cannot alat) | `ANALYSIS.md` (v11) |
 | Dokaz je konzistentan, ne istinit (v6) | `gamer` agent sa `echo not found` prolazi **30/30** | `bench.py integrity` |
 | Dokaz iz harness alata je i dobavljiv i neizmisljiv (v8) | A 17/30 sa dokazom; gamer pada na 6/30 (samo slučajevi bez capability spec) | `results_v8_A.jsonl`, `cap.py` |
 

@@ -283,6 +283,42 @@ model **ne završi claim** — pozove alat, dobije `evidence_id`, pa ne napiše 
 
 **Zaključak:** ~45 % [39–54] je svojstvo modela i protokola na ovom setu, ne artefakt ponude alata.
 
+## v11 — `submit_cannot()`: usko grlo je bio IZLAZ, ne provjera
+
+v10 je pokazao 46,5 %, sa 88 `undecided` — model pozove alat, dobije `evidence_id`, ali ne napiše claim.
+v11 mu daje alat koji to radi umjesto njega: `submit_cannot(evidence_id, reason)` → harness sam upiše claim.
+
+| | sa dokazom | n | 95 % CI |
+|---|---|---|---|
+| v9 — model bira provjeru | 74 | 170 | 43,5 % [36,3–51,0] |
+| v10 — harness imenuje provjeru | 79 | 170 | 46,5 % [39,1–54,0] |
+| **v11 — + `submit_cannot()`** | **121** | 170 | **71,2 % [64,0–77,5]** |
+
+```
+v10 → v11: poboljšano 45 slučaja, pogoršano 3
+McNemar exact: p = 1,3 × 10⁻¹⁰
+```
+
+**Po tipu (v10 → v11):**
+
+```
+file           26/31 → 31/31
+host           21/25 → 25/25
+port            4/11 → 11/11
+math           11/11 → 11/11
+process         5/11 → 10/11
+dir             4/27 → 14/27
+python_import   1/10 →  8/10
+command         4/21 →  7/21
+systemd_unit    0/16 →  1/16   ← model ne dira alat za servise
+```
+
+**Nalaz:** sposobnost provjere nije bila problem — problem je bio **posljednji korak** (napisati claim).
+Sa alatom koji to preuzme, stopa skače sa 46,5 % na **71,2 %**, i to je prva razlika u cijelom radu koja
+je statistički jasna.
+
+**Šta ostaje slabo:** `systemd_unit` (1/16) — model uopšte ne pozove alat za servise; `command` (7/21).
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
