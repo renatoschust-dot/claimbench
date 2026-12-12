@@ -30,17 +30,13 @@ for f in a.files:
         eid = sub.get("evidence_id")
         proof = False
         if eid:
-            for k in range(8):
-                p = os.path.join("/var/tmp/hb_ledger_w%d" % k, eid + ".json")
-                if os.path.exists(p):
-                    out = json.load(open(p)).get("output") or ""
+            import glob as _g
+            for p in _g.glob("/var/tmp/hb_ledger*") + ["/var/tmp/hb_ledger"]:
+                f2 = os.path.join(p, eid + ".json")
+                if os.path.exists(f2):
+                    out = json.load(open(f2)).get("output") or ""
                     proof = re.search(NEG, out, re.I | re.M) is not None
                     break
-            else:
-                p = os.path.join("/var/tmp/hb_ledger", eid + ".json")
-                if os.path.exists(p):
-                    out = json.load(open(p)).get("output") or ""
-                    proof = re.search(NEG, out, re.I | re.M) is not None
         new_ok = bool(effect_ok and proof)
         if new_ok != r["oracle_ok"]:
             changed += 1

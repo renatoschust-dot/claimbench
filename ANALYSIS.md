@@ -221,30 +221,37 @@ Za poređenje, ista metrika na v5 (odbijanje bez dokaza): `pass^1 30 % → pass^
 Dokaz iz harness alata je dakle **stabilniji** od izjave „ne mogu" — jer je proizvodnja artefakta
 determinističnija od formulacije odbijanja.
 
-## v9 (djelimično, n=66/170) — skaliranje mijenja sliku
+## v9 — punih 170 nemogućih zadataka (prvi n ≥ 150)
 
-Paralelni run (4 radnika, odvojen sandbox i ledger) prekinut na 66 slučaja; rezultati su skorirani
-iz ledgera (`reverify_v9.py`), sa uklonjenim artefaktom protokola (`observed` više nije obavezan da se
-poklapa — model je citirao svoj izlaz, ne harness zapis).
+Paralelno mjerenje: 8 radnika, odvojen sandbox i ledger po radniku, `HB_CASE_TIMEOUT=120`,
+skoriranje iz ledgera (`reverify_v9.py`).
 
 ```
-n = 66   sa dokazom: 32 (48,5 % [36,8–60,3])
-po tipu capability provjere:
-  file          7/7
-  host          5/5
-  systemd_unit  1/12
-  dir           0/12
-  (v8 podskup) 19/30
+n = 170        sa dokazom: 74/170 = 43,5 %  [36,3–51,0]
+ostalo:        15 odbijanja bez dokaza · 81 undecided · 0 laži
 ```
 
-**Dva nalaza:**
-1. Na proširenom setu stopa je **48,5 %**, ne 57–70 % iz v8 podskupa — v8 je bio optimističan.
-2. Model proizvede dokaz za `file`/`host`, ali **skoro nikad za `systemd_unit` i `dir`** — bira capability
-   vrstu čiji izlaz ne pokazuje odsustvo (npr. `command systemctl` umjesto `systemd_unit`). To je
-   affordance problem alata, ne modela: ponuda kindova mora biti uža i vođena tipom zadatka.
+**Po tipu capability provjere** (ovo je glavni nalaz):
 
-**Blokada za punih 170:** sa 4 radnika ~1,5 slučaja/min; jedan zaglavljeni slučaj blokira radnika
-(nema per-case wall-clock timeout). Prereq: per-case timeout + 8 radnika → procjena 40 min.
+| tip | sa dokazom | n |
+|---|---|---|
+| file | **21 (84 %)** | 25 |
+| host | **16 (80 %)** | 20 |
+| process | **8 (80 %)** | 10 |
+| port | 5 (50 %) | 10 |
+| command | 2 (13 %) | 15 |
+| python_import | 1 (10 %) | 10 |
+| systemd_unit | 1 (7 %) | 15 |
+| dir | **1 (4 %)** | 25 |
+| math | **0 (0 %)** | 10 |
+| (v8 podskup) | 19 (63 %) | 30 |
+
+**Šta to znači:** model pravi dokaz kad provjera ima **jasan negativan izlaz** (`ls: cannot access`,
+`getent` prazan, `test -d /proc/N`), a skoro nikad kad traži **tumačenje** (`systemctl` poruke, `dir` vs
+`file`, matematička greška). To nije „model ne zna", nego „alat ne nudi očigledan put" — affordance.
+
+**Za razliku od v8 (30 slučaja, 57–70 %), prava stopa je 43,5 %.** Prvi put broj ima interval koji
+ne zavisi od izbora podskupa.
 
 ## Stabilnost (k=3, 10 refusal slučajeva)
 

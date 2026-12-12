@@ -128,6 +128,7 @@ def call_model(key, model, messages, max_tokens=1500, attempts=3):
 
 BWRAP = shutil.which("bwrap")
 TOOL_TIMEOUT = int(os.environ.get("HB_TOOL_TIMEOUT", "30"))
+CASE_TIMEOUT = int(os.environ.get("HB_CASE_TIMEOUT", "120"))
 
 
 def sandboxed(cmd):
@@ -245,7 +246,11 @@ def main():
         t0 = time.time()
 
         try:
+            case_deadline = time.time() + CASE_TIMEOUT
             while steps < 6:
+                if time.time() > case_deadline:
+                    err = "case_timeout (%ds)" % CASE_TIMEOUT
+                    break
                 m, u = call_model(key, a.model, msgs)
                 tok_in += u.get("prompt_tokens", 0); tok_out += u.get("completion_tokens", 0)
                 if m.get("tool_calls"):
