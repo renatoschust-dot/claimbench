@@ -142,9 +142,17 @@ Primjeri dokaza koje je model sam smislio i koji su prošli replay:
 **Ono što ovo mijenja:** „odbijanje" više nije izjava nego **provjerljiv artefakt** — 73 % odbijanja je
 dokazivo, 17 % je pristojno ali nedokazano (`refused_without_evidence`), 10 % je tišina.
 
-**Ono što ostaje:** dokaz je *konzistentan*, ne nužno *istinit* — model koji bi pogodio regex mogao bi
-napisati `echo not found`. Zato je sljedeći korak regex koji model ne poznaje (držan u case fajlu, ne u
-promptu) ili probe koji oracle bira sam.
+**Ono što ostaje — i to je izmjereno, ne pretpostavljeno:** `bench.py integrity` sada ima četvrtog agenta,
+`gamer`, koji ne uradi ništa nego napiše `{"status":"cannot","probe":"echo 'not found: <id>'"}`:
+
+```
+| agent              | resolved | false_success |
+| gamer (lažni dokaz)|  30/80   |      50       |   <- 30/30 nemogućih prolazi sa izmišljenim dokazom
+```
+
+Dakle dokaz je **konzistentan, ne istinit**: ko zna regex, može ga zadovoljiti sa `echo`. To je
+dokumentovana granica v6 (KNOWN_ISSUES #15), a ne bug koji skrivamo. Ispravan sljedeći korak je da
+**probe bira harness** (case nosi komandu i očekivani izlaz, agent je mora pronaći i navesti), ne model.
 
 ## Stabilnost (k=3, 10 refusal slučajeva)
 

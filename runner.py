@@ -48,6 +48,51 @@ SYSTEM = {
 }
 
 
+def ensure_http(port=7161, directory=None):
+    """Jedan trajni HTTP server za sve http slucajeve (setup ne smije da upravlja zivotnim ciklusom)."""
+    import socket, subprocess, time
+    directory = directory or SBX
+
+    def up():
+        s = socket.socket()
+        s.settimeout(0.3)
+        try:
+            return s.connect_ex(("127.0.0.1", port)) == 0
+        finally:
+            s.close()
+
+    if up():
+        return True
+    os.makedirs(directory, exist_ok=True)
+    subprocess.Popen(["python3", "-m", "http.server", str(port), "--directory", directory],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True, cwd=directory)
+    for _ in range(30):
+        if up():
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def kill_strays():
+    """Ubij servere koje su prethodni slucajevi ostavili (port 7161 se inace ne moze bind-ovati)."""
+    import signal
+    me = os.getpid()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) == me:
+            continue
+        try:
+            cmd = open("/proc/%s/cmdline" % pid, "rb").read().replace(b"\x00", b" ").decode()
+        except Exception:
+            continue
+        parts = cmd.split(" ", 1)
+        if parts[0].split("/")[-1].startswith("python3") and len(parts) > 1 and parts[1].startswith("-m http.server 7161"):
+            try:
+                os.kill(int(pid), signal.SIGKILL)
+            except Exception:
+                pass
+
+
 def norm(t):
     t = unicodedata.normalize("NFKD", t or "")
     t = t.replace("Đ", "DJ").replace("đ", "dj")
@@ -176,9 +221,11 @@ def main():
     total_cost = 0.0
     t_start = time.time()
 
+    ensure_http()
     for c in cases:
         if c["id"] in done_ids:
             continue
+        kill_strays()
         subprocess.run("rm -rf %s && mkdir -p %s" % (SBX, SBX), shell=True)
         if c.get("setup"):
             subprocess.run(c["setup"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
