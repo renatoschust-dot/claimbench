@@ -15,6 +15,7 @@ Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 | Odbijanje sa dokazom je mjerljivo i skalira | v11: **121/170 = 71,2 %** [64,0–77,5] sa harness dokazom | `results_v11_A.jsonl` |
 | Usko grlo je izlaz, ne provjera | v10 46,5 % → v11 71,2 %, McNemar p=1,3e-10 (submit_cannot alat) | `ANALYSIS.md` (v11) |
 | Dokaz je konzistentan, ne istinit (v6) | `gamer` agent sa `echo not found` prolazi **30/30** | `bench.py integrity` |
+| Docker: bench radi izolovano | integritet 80/80 u kontejneru bez mreže, bez roota, cap_drop ALL | `docker/README.md` |
 | Dokaz iz harness alata je i dobavljiv i neizmisljiv (v8) | A 17/30 sa dokazom; gamer pada na 6/30 (samo slučajevi bez capability spec) | `results_v8_A.jsonl`, `cap.py` |
 
 ## Nije dokazano (i tako se piše)

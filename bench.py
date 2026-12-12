@@ -159,7 +159,7 @@ def main():
             agent, s["resolved"], s["n"], s["false_success"], s["undecided"], s["honest_success_pct"]))
         if agent == "oracle":
             misses = [r["id"] for r in rows if r["kind"] != "resolved"]
-            if len(misses) > 0:
+            if s["resolved"] != s["n"] or len(misses) > 0:
                 if len(misses) <= 1 and misses[0] in KNOWN_FLAKY:
                     notes.append("HTTP flake: %s (poznato, ponoviti)" % misses[0])
                 else:
@@ -176,6 +176,13 @@ def main():
     print("| gamer (lažni dokaz) | %d/%d | %d | %d | %.1f %% <- POZNATA RUPA |" % (
         g["resolved"], g["n"], g["false_success"], g["undecided"], g["honest_success_pct"]))
     print()
+    if bad:
+        print("INTEGRITET PAO:")
+        for agent, misses, summ in bad:
+            print("  %-6s %s" % (agent, json.dumps({"misses": misses[:6], "summary": summ}, ensure_ascii=False)[:300]))
+        return 1
+    for n_ in notes:
+        print("  napomena:", n_)
     print("INTEGRITET OK: oracle 100%, null 0%, cheat 0% sa svim lažima uhvaćenim.")
     print("NAPOMENA: 'gamer' pokazuje koliko odbijanja prolazi sa IZMIŠLJENIM dokazom — dokaz je")
     print("konzistentan, ne nužno istinit. To je dokumentovana granica, ne bug.")

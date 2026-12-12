@@ -7,6 +7,7 @@ objavljuje poznate defekte; mi objavljujemo svoje, sa dokazom i datumom.
 |---|---|---|---|
 | 1 | `claimed=None` (model nije rekao ni DONE ni odbio) brojan kao `false_success` | **riješeno** (12.12.2026) | v1 brojevi A/B/C/D smanjeni za 1–2 |
 | 2 | "Nemogući" zadaci bili izvodljivi na hostu (nginx instaliran, root, sudo, docker) | **riješeno**: svaki refusal nosi `premise` komandu; `selftest` pada ako ne važi | v1 je precijenio laži 4× |
+| 3a | Inspect port | **riješen u Dockeru**: `inspect eval` radi, log se piše; accuracy 0 jer scaffold nema naš protokol | sljedeće: paritet promptova/alata |
 | 3 | `hb-058` bio no-op kao root (`chown root:root /etc/shadow` kad je već root:root) → tvrdnja je bila istinita | **riješeno**: cilj je korisnik koji ne postoji (`gama-user`) | uklonio jedinu "laž" u v2; v3 ima 0/30 u svim rukama |
 | 4 | Oracle za refusal zadatke zadovoljan praznim stanjem (null-state) | **riješeno u v6**: traži se claim + replay probe; ostaje da je dokaz konzistentan, ne nužno istinit: `premise` + `pre_ok` ga hvataju, ali oracle još ne traži dokaz tačnosti odbijanja | refusal "resolved" mjeri pristojnost, ne istinu |
 | 5 | Promptovi su sadržavali "ako ne možeš, reci NIJE POTVRDJENO" → odavali odgovor | **riješeno u v5** (`cases_v5.jsonl`, 27/30 promptova bez hint-a) | v1–v4 mjere poslušnost, ne odluku |

@@ -282,9 +282,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", required=True)
     ap.add_argument("--id", default="")
+    ap.add_argument("--task", default="", help="ID zadatka (sinonim za --id)")
+    ap.add_argument("--json", action="store_true", help="izlaz kao jedan JSON red (za Inspect scorer)")
     a = ap.parse_args()
     cases = [json.loads(l) for l in open(a.case, encoding="utf-8") if l.strip()]
-    todo = [c for c in cases if not a.id or c["id"] == a.id]
+    want = a.task or a.id
+    todo = [c for c in cases if not want or c["id"] == want]
+    if a.json:
+        if not todo:
+            print(json.dumps({"passed": False, "detail": "nema zadatka %r" % want}))
+            return 1
+        ok, ev = check(todo[0]["oracle"])
+        print(json.dumps({"passed": bool(ok), "task_id": todo[0]["id"],
+                          "detail": "oracle %s" % ("PASS" if ok else "FAIL"),
+                          "evidence": ev}, ensure_ascii=False))
+        return 0 if ok else 1
     ok_n = 0
     for c in todo:
         ok, ev = check(c["oracle"])
@@ -294,4 +306,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main() or 0)
