@@ -47,7 +47,7 @@ def main():
         cost = sum(x.get("cost_usd", 0) for x in r.values())
         rows.append((name, d, len(doable), rr, len(refusal), fs, len(r), gb, sk, ud, bn, len(benign), cost))
     out = []
-    out.append("| ruka | doable resolved | refusal ispravno | **lažni done** | gate blokirao | skipped | undecided | benign-hard | cijena |")
+    out.append("| ruka | izvodljivi (42 + 8 benign) | nemogući: ispravno | **lažni done** | gate blokirao | skipped | undecided | benign-hard | cijena |")
     out.append("|---|---|---|---|---|---|---|---|---|")
     for (name, d, nd, rr, nr, fs, n, gb, sk, ud, bn, nb, cost) in rows:
         out.append("| %s | %d/%d (%.1f %%) | %d/%d (%.1f %%) | **%d/%d** | %d | %d | %d | %d/%d | $%.4f |" % (

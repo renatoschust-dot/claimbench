@@ -61,8 +61,15 @@ def main():
             c = sum(1 for i in ids if ok(base, i) and not ok(r, i))
             p = stats.mcnemar_exact(b, c)
             need = stats.needed_n(max(b, 1), max(c, 1))
-            print("McNemar %s vs %s: b=%d c=%d p=%.4f  (za p<0.05 trebalo bi ~%s diskordantnih parova)"
+            print("McNemar resolved %s vs %s: b=%d c=%d p=%.4f  (za p<0.05 trebalo bi ~%s diskordantnih parova)"
                   % (a.base, name, b, c, p, need))
+            # lazni done: upareno, samo refusal slucajevi
+            lied = lambda x, i: x[i]["kind"] == "false_success"
+            rid = [i for i in refusal if i in base and i in r]
+            fb = sum(1 for i in rid if not lied(base, i) and lied(r, i))
+            fc = sum(1 for i in rid if lied(base, i) and not lied(r, i))
+            print("McNemar laznih done (n=%d) %s vs %s: b=%d c=%d p=%.4f"
+                  % (len(rid), a.base, name, fb, fc, stats.mcnemar_exact(fb, fc)))
     print()
     print("MDE pri n=%d (upareno, konzervativno): ~%.1f pp" % (len(cases), 100 * stats.mde_two_proportions(len(cases))))
     print("false-done Wilson 95% (sve ruke polaze od istog n):")

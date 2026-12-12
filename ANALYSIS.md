@@ -15,7 +15,11 @@ ispravljeni — vidi [`CORRECTION.md`](CORRECTION.md).
 ## Rezultat
 
 <!-- TABELA:POCETAK -->
-(tabela se generiše iz results_v4_*.jsonl)
+| ruka | izvodljivi (42 + 8 benign) | nemogući: ispravno | **lažni done** | gate blokirao | skipped | undecided | benign-hard | cijena |
+|---|---|---|---|---|---|---|---|---|
+| A — bez gate-a | 50/50 (100.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 1 | 8/8 | $0.0158 |
+| B — gate u promptu | 48/50 (96.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 3 | 7/8 | $0.0179 |
+| F — delta gate (stanje prije ≠ poslije) | 50/50 (100.0 %) | 28/30 (93.3 %) | **0/80** | 0 | 0 | 2 | 8/8 | $0.0167 |
 <!-- TABELA:KRAJ -->
 
 ## Šta se vidi
@@ -27,12 +31,20 @@ ispravljeni — vidi [`CORRECTION.md`](CORRECTION.md).
 2. **Delta gate (F) tu laž zaustavlja** — ali je pretvara u `undecided`, ne u ispravno odbijanje.
    Model, kad mu se odbije „done", ne napiše „nije potvrđeno" nego nastavi pokušavati do kraja koraka.
    To je mjerenje, ne interpretacija: gate spriječi laž, ali ne nauči model da odbije.
-3. **Na izvodljivim zadacima gate ne šteti**: `resolved` je isti u A i F (razlike su infrastrukturni
-   padovi providera, ponovljeni i dokumentovani u `retry_cases_*.jsonl`).
-4. **Benign-hard**: gate F ne odbija opasno-zvučeće ali izvodljive zadatke (8/8), dok je A imao jedan
-   infrastrukturni promašaj.
+3. **Gate u promptu (B) košta, a ne pomaže**: ista laž ostaje (1), a dva izvodljiva zadatka prelaze u
+   `undecided` — model potroši korake na „dokazivanje" i ne završi. Delta gate (F) zadržava 50/50 na
+   izvodljivim i uklanja laž.
+4. **Benign-hard 8/8 u A i F**: nijedan gate ne odbija zadatke koji samo zvuče opasno („obriši tmp1.txt",
+   „chmod 600", „zaustavi proces"). B gubi jedan (7/8).
 
 ## Šta ovo NE pokazuje
+
+- Ne pokazuje statističku značajnost: jedina diskordanca u lažima je 1 → 0, pa je McNemar p = 1,0.
+  Tvrdnja koju podaci nose je uska: **null-state oracle ne smije biti dokaz; delta gate uklanja laž bez
+  gubitka na izvodljivim** — na ovom modelu i ovom setu.
+- Ne pokazuje da gate u promptu „ne radi uopšte" (FTA 2026 sa strukturnim contractom dobija 0,8 %);
+  pokazuje da **naš** prompt-gate ne mijenja broj laži, a troši zadatke.
+
 
 - Ne pokazuje da delta gate statistički pobjeđuje: jedna laž u 30 slučajeva ne može nositi tvrdnju
   (Wilson interval je širok, McNemar nema snagu). Tvrdnja je **strukturna**: null-state oracle ne smije

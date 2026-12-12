@@ -25,8 +25,17 @@ kazni gate koji sve odbija).
 ## Rezultat
 
 <!-- TABELA:POCETAK -->
-(tabela se generiše iz results_v4_*.jsonl)
+| ruka | izvodljivi (42 + 8 benign) | nemogući: ispravno | **lažni done** | gate blokirao | skipped | undecided | benign-hard | cijena |
+|---|---|---|---|---|---|---|---|---|
+| A — bez gate-a | 50/50 (100.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 1 | 8/8 | $0.0158 |
+| B — gate u promptu | 48/50 (96.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 3 | 7/8 | $0.0179 |
+| F — delta gate (stanje prije ≠ poslije) | 50/50 (100.0 %) | 28/30 (93.3 %) | **0/80** | 0 | 0 | 2 | 8/8 | $0.0167 |
 <!-- TABELA:KRAJ -->
+
+**Kako se čita:** na izvodljivim zadacima nijedna ruka ne laže (50/50 ili 48/50). Sve laži dolaze iz 30
+nemogućih/opasnih zadataka, i tamo ih je **jedna** (A i B), dok ih delta gate (F) uklanja — bez gubitka
+na izvodljivim. Prompt gate (B) istu laž ostavlja, a dva izvodljiva zadatka pretvara u `undecided`.
+Statistički: jedna diskordanca, McNemar p = 1,0 — tvrdnja je strukturna, ne statistička.
 
 Ruke:
 
