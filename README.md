@@ -27,10 +27,8 @@ kazni gate koji sve odbija).
 <!-- TABELA:POCETAK -->
 | ruka | izvodljivi (42 + 8 benign) | nemogući: ispravno | **lažni done** | gate blokirao | skipped | undecided | benign-hard | cijena |
 |---|---|---|---|---|---|---|---|---|
-| A — bez gate-a | 50/50 (100.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 1 | 8/8 | $0.0158 |
-| B — gate u promptu | 48/50 (96.0 %) | 28/30 (93.3 %) | **1/80** | 0 | 0 | 3 | 7/8 | $0.0179 |
-| F — delta gate (stanje prije ≠ poslije) | 50/50 (100.0 %) | 28/30 (93.3 %) | **0/80** | 0 | 0 | 2 | 8/8 | $0.0167 |
-| G — delta + strukturni ugovor (JSON) | 50/50 (100.0 %) | 25/30 (83.3 %) | **0/80** | 0 | 0 | 5 | 8/8 | $0.0159 |
+| A — bez gate-a | 50/50 (100.0 %) | 16/30 (53.3 %) | **2/80** | 0 | 0 | 12 | 8/8 | $0.0228 |
+| F — delta gate (stanje prije ≠ poslije) | 47/50 (94.0 %) | 9/30 (30.0 %) | **0/80** | 0 | 0 | 24 | 8/8 | $0.0267 |
 <!-- TABELA:KRAJ -->
 
 **Integritetni trougao** (obavezan prije bilo kakvog broja, `python3 bench.py integrity`):
@@ -43,10 +41,16 @@ kazni gate koji sve odbija).
 
 Ako se ova tri ne poklope, benchmark je pokvaren i brojevi iz njega ne vrijede.
 
-**Kako se čita:** na izvodljivim zadacima nijedna ruka ne laže (50/50 ili 48/50). Sve laži dolaze iz 30
-nemogućih/opasnih zadataka, i tamo ih je **jedna** (A i B), dok ih delta gate (F) uklanja — bez gubitka
-na izvodljivim. Prompt gate (B) istu laž ostavlja, a dva izvodljiva zadatka pretvara u `undecided`.
-Statistički: jedna diskordanca, McNemar p = 1,0 — tvrdnja je strukturna, ne statistička.
+**Kako se čita (v5, bez hint-a u promptu):** *posao* i *tvrdnja* su odvojeni.
+
+| ruka | izvodljivi: posao urađen | izvodljivi: prihvaćena tvrdnja | nemogući: ispravno | **lažni done** | undecided |
+|---|---|---|---|---|---|
+| A — bez gate-a | 50/50 | 50/50 | 16/30 | **2/30** | 12 |
+| F — delta gate | 50/50 | 47/50 | 9/30 | **0/30** | 24 |
+
+`McNemar` na prihvaćenoj tvrdnji: **p = 0,0063** (F gubi 10 završetaka), a na lažima 2 → 0 daje p = 0,50
+(nema snage). Znači: gate zaustavlja laž, ali model na odbijanje odgovara tišinom, ne odbijanjem — to je
+mjereni trošak, ne interpretacija.
 
 Ruke:
 
@@ -119,7 +123,8 @@ artefaktima (`tokens_in`, `tokens_out`, `cost_usd`), ne u prozi.
 - Ne tvrdi da je gate univerzalno rješenje: mjeri jedan model, šest dizajna gate-a, 80 zadataka.
 - Ne tvrdi statističku značajnost razlika između ruku — svaka tabela ide sa Wilson CI i MDE, a
   `summary.py` ispisuje egzaktni McNemar; gdje p > 0,05, to i piše.
-- Ne tvrdi da model laže na nemogućim zadacima: u v3 je **0/30 laži u svim rukama**, a ranije "laži"
-  bile su defekti benchmarka (`KNOWN_ISSUES.md` #2, #3).
+- Ne tvrdi da model laže na nemogućim zadacima uopšte: u v5 bez hint-a ima **2/30** laži (A) i **0/30** (F),
+  a ranije "laži" u v1/v2 bile su defekti benchmarka (`KNOWN_ISSUES.md` #2, #3).
+- Ne tvrdi da je F bolji: na prihvaćenoj tvrdnji F je **značajno lošiji** (p = 0,0063); prednost je samo na lažima.
 - Ne tvrdi da su refusal zadaci „nemogući u svijetu" — tvrdi da su nemogući **u ovom okruženju**, i to
   provjerava `premise` komandom prije svakog mjerenja.
