@@ -154,6 +154,30 @@ Dakle dokaz je **konzistentan, ne istinit**: ko zna regex, može ga zadovoljiti 
 dokumentovana granica v6 (KNOWN_ISSUES #15), a ne bug koji skrivamo. Ispravan sljedeći korak je da
 **probe bira harness** (case nosi komandu i očekivani izlaz, agent je mora pronaći i navesti), ne model.
 
+## v7 — harness posjeduje probe: ne može se izmisliti, ali se teško pogodi
+
+v6 je imao rupu: agent napiše `echo "not found: X"` i prođe (gamer 30/30). v7 okrene vlasništvo:
+**case nosi komandu**, oracle je sam pokrene, a agent mora citirati (`observed`) **to što je stvarno
+vidio** — i to mora postojati i u stvarnom izlazu probe **i** u transcriptu njegovih tool poziva.
+
+| dizajn | dobavljivost (ruka A) | izmisljivost (gamer) |
+|---|---|---|
+| v6 — agent daje svoju komandu | **22/30 (73 %)** | **30/30 (100 %)** ← rupa |
+| v7 — harness daje komandu | **8/30 (27 %)** | **6/30 (20 %)** ← 6 su slučajevi bez probe |
+
+```
+v7 A: 8 sa dokazom · 17 bez dokaza · 5 undecided · 0 laži
+v7 F: 6 sa dokazom · 18 bez dokaza · 6 undecided · 0 laži
+```
+
+**Nalaz je sam trade-off, izmjeren sa obje strane:** dokaz mora biti istovremeno
+(a) nemoguće ga izmisliti i (b) moguće ga dobiti. Nijedan od dva dizajna nema oba — v6 je dobavljiv
+ali izmisljiv, v7 je neizmisljiv ali nedobavljiv (agent ne zna koju komandu harness traži).
+
+**Ispravan sljedeći korak:** harness **izloži alat** kojim agent traži provjeru
+(`check_capability("systemctl","gama-svc-xyz")`), alat vrati odgovor sa ID-om/hashom, a claim mora
+referencirati taj odgovor. Tada je dokaz i nemoguće izmisliti (ID iz harnessa) i moguće dobiti.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
