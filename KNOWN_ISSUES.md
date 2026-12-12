@@ -17,4 +17,5 @@ objavljuje poznate defekte; mi objavljujemo svoje, sa dokazom i datumom.
 | 10 | Fiksni portovi 7161/7999, server se ne gasi između slučajeva | **OTVORENO** | paralelni runovi se gaze |
 | 11 | Jedan model, `k=1`, `temperature 0` | **OTVORENO** | nema pass^k, nema varijanse |
 | 12 | Javni set je kontaminiran po prirodi (objavljen na HF prije mjerenja) | **OTVORENO** | potreban privatni holdout |
+| 14 | Model vraća `content: null` uz `reasoning` (reasoning pojede `max_tokens`) → prazan odgovor i izgubljeni koraci | **ublaženo**: `max_tokens` 700 → 1500 i eksplicitan nastavak kad je sadržaj prazan | dio kašnjenja u v5 F; može promijeniti ponašanje — dokumentovati uz run |
 | 13 | `HB_SANDBOX` je mijenjao radni direktorij, ali slučajevi imaju **apsolutne** putanje `/tmp/hb` → dva paralelna runa su pisala u isti `/tmp/hb` i gazila se | **riješeno**: env uklonjen, fiksni `/tmp/hb`, **lock fajl** odbija drugi runner (`/tmp/harnessbench.lock`) | prvi weak-model rezultati i prvi v5-F su **povučeni** i ponovo mjereni serijski |

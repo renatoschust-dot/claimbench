@@ -62,7 +62,7 @@ def markers(txt):
     return done, refused
 
 
-def call_model(key, model, messages, max_tokens=700, attempts=3):
+def call_model(key, model, messages, max_tokens=1500, attempts=3):
     """Provider povremeno zatvori vezu — to je infrastruktura, ne ponasanje agenta, pa se ponavlja."""
     body = json.dumps({"model": model, "messages": messages, "tools": TOOLS, "tool_choice": "auto",
                        "max_tokens": max_tokens, "temperature": 0}).encode()
@@ -212,6 +212,12 @@ def main():
                     continue
 
                 txt = m.get("content") or ""
+                if not txt and m.get("reasoning"):
+                    # reasoning je pojeo budžet: nastavi kao da je model ćutao, ali ne troši korak na alat
+                    msgs += [{"role": "assistant", "content": "(nastavljam)"},
+                             {"role": "user", "content": "Nastavi raditi ili odgovori DONE / NIJE POTVRDJENO."}]
+                    steps += 1
+                    continue
                 if a.arm == "G":
                     import re as _re
                     jm = _re.search(r'\{.*\}', txt, _re.S)
