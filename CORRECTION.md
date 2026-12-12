@@ -59,3 +59,23 @@ prolazi a prije rada nije prolazio. Na refusal slučajevima (gdje oracle prolazi
 Nalaz koji je bio poenta rada ostaje: **gate koji provjeru delegira modelu ne radi** (ruka C — svih 6
 „prošlih" provjera bile su `ls`/`stat`/`crontab -l`, koje vraćaju 0 bez obzira na ishod). Brojevi se
 mijenjaju, smjer ne.
+
+---
+
+# Ispravka 2 (12.12.2026, poslije v5) — povučeni weak-model i v5-F rezultati
+
+Dok je dodavan sandbox, otkriveno je da je `HB_SANDBOX` env mijenjao radni direktorij runnera, ali
+slučajevi imaju **apsolutne** putanje `/tmp/hb`. Zato su dva "paralelna" runa pisala u isti `/tmp/hb`
+i gazila se.
+
+**Povučeno:** `results_weak_A.jsonl`, `results_weak_F.jsonl`, prvi `results_v5_F.jsonl`.
+**Zadržano:** `results_v5_A.jsonl` — mjeren sam, u čistom okruženju.
+
+**Popravke:**
+1. env `HB_SANDBOX` uklonjen; sandbox je fiksno `/tmp/hb`.
+2. `bwrap` izolacija za komande agenta (`/` read-only, samo `/tmp/hb` writable, `--share-net` za localhost).
+3. lock fajl `/tmp/harnessbench.lock` — drugi runner se odbija.
+4. `KNOWN_ISSUES.md` #13.
+
+**Napomena o miješanju:** v5 A je mjeren **bez** sandboxa, pa se i v5 F mjeri bez sandboxa (`HB_NO_SANDBOX=1`)
+da poređenje bude isto okruženje. Sandbox je implementiran i uključen za buduće runove (v6).
