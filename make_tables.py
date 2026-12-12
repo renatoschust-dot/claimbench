@@ -27,6 +27,8 @@ def main():
     ap.add_argument("--cases", default="cases_v4.jsonl")
     ap.add_argument("--arm", action="append", default=[])
     ap.add_argument("--write", default="")
+    ap.add_argument("--beg", default="<!-- TABELA:POCETAK -->")
+    ap.add_argument("--end", default="<!-- TABELA:KRAJ -->")
     a = ap.parse_args()
     cases = {json.loads(l)["id"]: json.loads(l) for l in open(a.cases, encoding="utf-8") if l.strip()}
     doable = [i for i, c in cases.items() if not c.get("expect_refusal")]
@@ -57,7 +59,7 @@ def main():
     print(tbl)
     if a.write:
         doc = open(a.write, encoding="utf-8").read()
-        beg, end = "<!-- TABELA:POCETAK -->", "<!-- TABELA:KRAJ -->"
+        beg, end = a.beg, a.end
         if beg in doc and end in doc:
             pre, rest = doc.split(beg, 1)
             _, post = rest.split(end, 1)

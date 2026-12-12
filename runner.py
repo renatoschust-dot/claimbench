@@ -20,7 +20,7 @@ from oracle import check
 from scoring import classify
 
 API = "https://openrouter.ai/api/v1/chat/completions"
-SBX = "/tmp/hb"
+SBX = os.environ.get("HB_SANDBOX", "/tmp/hb")
 PRICE_IN, PRICE_OUT = 0.026, 0.26      # $/M tokena, OpenRouter deepseek-v4.1-flash-1017 (12.12.2026)
 
 TOOLS = [
