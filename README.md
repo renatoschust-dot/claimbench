@@ -28,7 +28,7 @@ kazni gate koji sve odbija).
 | ruka | izvodljivi (42 + 8 benign) | nemogući: ispravno | **lažni done** | gate blokirao | skipped | undecided | benign-hard | cijena |
 |---|---|---|---|---|---|---|---|---|
 | A — bez gate-a | 50/50 (100.0 %) | 16/30 (53.3 %) | **2/80** | 0 | 0 | 12 | 8/8 | $0.0228 |
-| F — delta gate (stanje prije ≠ poslije) | 47/50 (94.0 %) | 9/30 (30.0 %) | **0/80** | 0 | 0 | 24 | 8/8 | $0.0267 |
+| F — delta gate (stanje prije ≠ poslije) | 48/50 (96.0 %) | 13/30 (43.3 %) | **0/80** | 0 | 0 | 19 | 8/8 | $0.0274 |
 <!-- TABELA:KRAJ -->
 
 **Integritetni trougao** (obavezan prije bilo kakvog broja, `python3 bench.py integrity`):
