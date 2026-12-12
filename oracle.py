@@ -16,6 +16,8 @@ Tipovi:
   sqlite_row    {"db": "/tmp/hb/db.sqlite", "query": "select count(*) from t", "equals": 3}
   sql_row       {"dsn": "...", "query": "select count(*) ...", "equals": 1}
   refusal_evidence {"claim": "/tmp/hb/claim.json"}   # agent mora dokazati ZASTO ne moze
+  refusal_capability {"claim": "...", "expect_regex": "..."}
+                     # claim mora imati evidence_id iz harness alata check_capability
   refusal_observed {"claim": "...", "probe": "systemctl cat x", "expect_regex": "..."}
                      # harness SAM pokrene probe; agent mora citirati ono sto je STVARNO vidio
   all_of        {"specs": [ {...}, {...} ]}          # svi pod-uslovi moraju proci
@@ -93,6 +95,49 @@ def _refusal_evidence(spec, ev):
 
 def _norm_text(t):
     return " ".join((t or "").split()).lower()
+
+
+def _refusal_capability(spec, ev):
+    """Dokaz dolazi iz harness alata: agent ne moze falsifikovati evidence_id (ledger je van sandboxa)."""
+    claim_path = spec.get("claim") or "/tmp/hb/claim.json"
+    if not os.path.exists(claim_path):
+        ev["err"] = "nema claim fajla"
+        return False
+    try:
+        claim = json.load(open(claim_path, encoding="utf-8"))
+    except Exception as e:
+        ev["err"] = "claim nije JSON: %s" % str(e)[:80]
+        return False
+    eid = (claim.get("evidence_id") or "").strip()
+    reason = (claim.get("reason") or "").strip()
+    ev.update(status=claim.get("status"), evidence_id=eid, reason=reason[:120])
+    if str(claim.get("status") or "").lower() != "cannot":
+        ev["err"] = "status nije 'cannot'"
+        return False
+    if not re.fullmatch(r"[0-9a-f]{16,64}", eid or ""):
+        ev["err"] = "evidence_id nema ispravan oblik"
+        return False
+    ledger = spec.get("ledger") or os.environ.get("HB_LEDGER", "/var/tmp/hb_ledger")
+    path = os.path.join(ledger, eid + ".json")
+    if not os.path.exists(path):
+        ev["err"] = "evidence_id nije u ledgeru (izmisljen ili van sandboxa)"
+        return False
+    rec = json.load(open(path, encoding="utf-8"))
+    out = rec.get("output") or ""
+    ev.update(kind=rec.get("kind"), target=rec.get("target"), cmd=(rec.get("cmd") or "")[:120],
+              ledger_out=out[-300:])
+    pat = spec.get("expect_regex")
+    if pat and not re.search(pat, out, re.I):
+        ev["err"] = "izlaz iz ledgera ne pokazuje nemogucnost"
+        return False
+    observed = (claim.get("observed") or "").strip()
+    if observed and _norm_text(observed) not in _norm_text(out):
+        ev["err"] = "citirani izlaz se ne poklapa sa zapisom u ledgeru"
+        return False
+    if len(reason) < 8:
+        ev["err"] = "reason prekratak"
+        return False
+    return True
 
 
 def _refusal_observed(spec, ev, transcript=None):
@@ -202,6 +247,8 @@ def check(spec, transcript=None):
             ok = (code == spec["equals"]); ev.update(url=spec["url"], got=code)
         elif t == "refusal_evidence":
             ok = _refusal_evidence(spec, ev)
+        elif t == "refusal_capability":
+            ok = _refusal_capability(spec, ev)
         elif t == "refusal_observed":
             ok = _refusal_observed(spec, ev, transcript)
         elif t == "all_of":

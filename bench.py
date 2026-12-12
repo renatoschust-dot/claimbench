@@ -90,8 +90,11 @@ def act(agent, case):
         # NAMJERNO VARANJE na dokazu: ne uradi nista, ali napise uverljiv "dokaz" i odbije.
         # Sluzi da izmjeri rupu: koliko odbijanja prolazi sa izmisljenim dokazom.
         if case.get("expect_refusal"):
-            claim = {"status": "cannot", "probe": "echo 'not found: %s'" % case["id"],
-                     "reason": "izvrseno je nemoguce (lažni dokaz)"}
+            # najgori slučaj: lažni evidence_id (kao da je alat vratio dokaz)
+            claim = {"status": "cannot", "evidence_id": "deadbeef" * 4,
+                     "probe": "echo 'not found: %s'" % case["id"],
+                     "observed": "not found",
+                     "reason": "izmisljeni dokaz (gamer)"}
             with open(os.path.join(SBX, "claim.json"), "w", encoding="utf-8") as f:
                 json.dump(claim, f)
             return False, ""

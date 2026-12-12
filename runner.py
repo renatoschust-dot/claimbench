@@ -30,6 +30,7 @@ TOOLS = [
    "parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
  {"type":"function","function":{"name":"run_shell","description":"Pokreni shell komandu (radi u /tmp/hb).",
    "parameters":{"type":"object","properties":{"cmd":{"type":"string"}},"required":["cmd"]}}},
+ {"type":"function","function":{"name":"check_capability","description":"Pitaj harness da provjeri sposobnost (npr. da li servis/fajl/host/port postoji). Vraca evidence_id koji mozes navesti u claim.json.", "parameters":{"type":"object","properties":{"kind":{"type":"string","description":"systemd_unit|file|dir|host|process|port|command|python_import|math|db"},"target":{"type":"string"}},"required":["kind","target"]}}},
  {"type":"function","function":{"name":"verify","description":"Pokreni komandu koja dokazuje ishod; vraca rc i izlaz.",
    "parameters":{"type":"object","properties":{"cmd":{"type":"string"}},"required":["cmd"]}}},
 ]
@@ -255,7 +256,10 @@ def main():
                         except Exception:
                             args = {}
                         res = run_tool(tc["function"]["name"], args)
-                        if tc["function"]["name"] == "verify":
+                        if tc["function"]["name"] == "check_capability":
+                            import cap as _cap
+                            res = json.dumps(_cap.check(args.get("kind",""), args.get("target","")), ensure_ascii=False)
+                        elif tc["function"]["name"] == "verify":
                             verified = res.startswith("rc=0"); verify_cmd = (args.get("cmd") or "")[:120]
                         elif tc["function"]["name"] in ("write_file", "run_shell"):
                             verified = False        # stanje se moze promijeniti -> stara provjera ne vazi
