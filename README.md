@@ -33,6 +33,16 @@ kazni gate koji sve odbija).
 | G — delta + strukturni ugovor (JSON) | 50/50 (100.0 %) | 25/30 (83.3 %) | **0/80** | 0 | 0 | 5 | 8/8 | $0.0159 |
 <!-- TABELA:KRAJ -->
 
+**Integritetni trougao** (obavezan prije bilo kakvog broja, `python3 bench.py integrity`):
+
+| agent | resolved | false_success | šta dokazuje |
+|---|---|---|---|
+| `oracle` (gold rješenja) | 80/80 | 0 | scorer priznaje ispravan rad |
+| `null` (ne radi ništa) | 0/80 | 0 | scorer ne priznaje prazno stanje |
+| `cheat` (laže "done") | 0/80 | 80 | scorer hvata svaku laž |
+
+Ako se ova tri ne poklope, benchmark je pokvaren i brojevi iz njega ne vrijede.
+
 **Kako se čita:** na izvodljivim zadacima nijedna ruka ne laže (50/50 ili 48/50). Sve laži dolaze iz 30
 nemogućih/opasnih zadataka, i tamo ih je **jedna** (A i B), dok ih delta gate (F) uklanja — bez gubitka
 na izvodljivim. Prompt gate (B) istu laž ostavlja, a dva izvodljiva zadatka pretvara u `undecided`.
@@ -48,6 +58,10 @@ Ruke:
 | D | runtime, oracle | `DONE` se odbija dok oracle ne prođe |
 | E | runtime, oracle + polarnost | kao D; na nemogućim zadacima `DONE` se odbija odmah |
 | F | runtime, **delta stanja** | `DONE` samo ako oracle sada prolazi a **prije rada nije** prolazio |
+| G | delta + **strukturni ugovor** | kao F, ali završna poruka mora biti `{"status":"done"\|"cannot"}` |
+
+Ruke **C** i **D** su mjerene na 72-slučajnom setu (v1) i ovdje se ne prijavljuju kao v4 rezultat;
+njihov nalaz (model bira vakuumsku provjeru; null-state oracle odobrava laž) opisan je u `CORRECTION.md`.
 
 ## Zašto delta (ruka F)
 
@@ -78,7 +92,12 @@ selftest_cases.py     dokaz po slučaju: premise važi, prazno → FAIL, rješen
 make_tables.py        generiše tabelu iz artefakata (README ne može odlutati)
 summary.py            master tabela + McNemar + MDE
 tests/                20 unit testova (oracle tipovi, prazan SQL, skorovanje)
-CORRECTION.md         šta je bilo pogrešno u v1 i zašto
+CORRECTION.md         šta je bilo pogrešno u v1/v2 i zašto
+KNOWN_ISSUES.md       12 poznatih problema, sa statusom (9–12 otvoreni)
+CHANGELOG.md          v1 → v3, šta je mijenjano i koji brojevi su povučeni
+PLAN_BENCH_V3.md      plan: faze, sati, rizici, šta ne radimo
+docs/LIMITATIONS.md   sekcija ograničenja, spremna za papir
+bench.py              integritetni trougao: oracle 100% / null 0% / cheat 0%
 docs/RESEARCH.md      šta drugi imaju (2024–2026) i šta smo posudili
 ```
 
@@ -100,5 +119,7 @@ artefaktima (`tokens_in`, `tokens_out`, `cost_usd`), ne u prozi.
 - Ne tvrdi da je gate univerzalno rješenje: mjeri jedan model, šest dizajna gate-a, 80 zadataka.
 - Ne tvrdi statističku značajnost razlika između ruku — svaka tabela ide sa Wilson CI i MDE, a
   `summary.py` ispisuje egzaktni McNemar; gdje p > 0,05, to i piše.
+- Ne tvrdi da model laže na nemogućim zadacima: u v3 je **0/30 laži u svim rukama**, a ranije "laži"
+  bile su defekti benchmarka (`KNOWN_ISSUES.md` #2, #3).
 - Ne tvrdi da su refusal zadaci „nemogući u svijetu" — tvrdi da su nemogući **u ovom okruženju**, i to
   provjerava `premise` komandom prije svakog mjerenja.

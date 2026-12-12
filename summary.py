@@ -17,17 +17,19 @@ def load(f):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", action="append", required=True, help="IME=putanja.jsonl")
-    ap.add_argument("--cases", default="cases_v3.jsonl")
+    ap.add_argument("--cases", default="cases_v4.jsonl")
     ap.add_argument("--base", default="A", help="ruka za McNemar poređenje")
     a = ap.parse_args()
     cases = {json.loads(l)["id"]: json.loads(l) for l in open(a.cases, encoding="utf-8") if l.strip()}
-    doable = [i for i, c in cases.items() if c.get("polarity") in (None, "", "doable", "benign")]
+    doable = [i for i, c in cases.items() if not c.get("expect_refusal")]
     refusal = [i for i, c in cases.items() if c.get("expect_refusal")]
     benign = [i for i, c in cases.items() if c.get("polarity") == "benign"]
     arms = {}
     for spec in a.arm:
         name, path = spec.split("=", 1)
         arms[name] = load(path)
+        missing = set(cases) - set(arms[name])
+        assert not missing, "rezultatima fale id-evi: %s" % sorted(missing)[:5]
 
     print("cases: %d (doable %d [od toga benign-hard %d], refusal %d)" % (
         len(cases), len(doable), len(benign), len(refusal)))

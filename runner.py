@@ -122,12 +122,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--arm", default="B", choices=list("ABCDEFG"))
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--key", default="/root/.config/opencode/secrets/openrouter.key")
+    ap.add_argument("--key", default=os.environ.get("OPENROUTER_API_KEY_PATH",
+                                                "/root/.config/opencode/secrets/openrouter.key"))
     ap.add_argument("--model", default="deepseek/deepseek-v4.1-flash-1017")
     ap.add_argument("--append", action="store_true")
     a = ap.parse_args()
 
-    key = open(a.key).read().strip()
+    key = os.environ.get("OPENROUTER_API_KEY") or open(a.key).read().strip()
     cases = [json.loads(l) for l in open(a.cases, encoding="utf-8") if l.strip()]
     if a.limit:
         cases = cases[:a.limit]

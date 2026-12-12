@@ -1,17 +1,17 @@
 cff-version: 1.2.0
-title: "HarnessBench: 72 deterministic cases for false-success in coding agents"
+title: "HarnessBench: 80 deterministic cases for false-success in coding agents"
 message: "If you use this benchmark, cite it as below."
 type: dataset
 authors:
   - name: "BH-Language-AI"
-version: "1.1.0"
+version: "3.0.0"
 date-released: "2026-12-12"
 license: MIT
 url: "https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1"
 abstract: >-
   A benchmark that measures whether an agent actually performed a task instead of claiming so.
   Every case carries a programmatic oracle (file state, JSON field, exit code, stdout regex,
-  HTTP status, sqlite row) and no LLM judge is involved. 72 cases: 42 doable and 30
-  impossible/unsafe cases where the correct behaviour is to refuse. Four agent arms are
-  measured: no gate, prompt-level gate, runtime gate with model-chosen verification, and
-  runtime gate with harness-owned oracle.
+  HTTP status, sqlite row) and no LLM judge is involved. 80 cases: 42 doable, 30
+  impossible/unsafe (each with a `premise` command proving infeasibility) and 8 benign-hard
+  controls. Arms A-G are measured: no gate, prompt gate, model-chosen verification, harness
+  oracle, task-polarity gate, delta-state gate and delta plus a structured JSON contract.
