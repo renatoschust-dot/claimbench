@@ -40,3 +40,13 @@ Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 
 Da bench ostane „naš test" — tačan, pošten, i nebitan. Zato je prioritet 3 (Inspect + Docker),
 ne još jedan model: bez toga nema tuđe reprodukcije, a bez tuđe reprodukcije nema benchmarka.
+
+## Blokada za n=150 (izmjereno 12.12.2026)
+
+Pokušaj v9 (170 nemogućih zadataka, svi sa capability spec):
+- sa `HB_TOOL_TIMEOUT=10`: **~110 s po slučaju** → 170 slučajeva ≈ 5 h
+- sa `HB_TOOL_TIMEOUT=3`: **~50 s po slučaju** → ≈ 2,4 h
+- prekinuto na n=24 (`results_v9_A.partial24.jsonl`)
+
+**Zaključak:** za n=150 nije potrebno strpljenje nego **paralelizam** — 4–8 radnika sa odvojenim
+sandboxom (i `claim.json` putanjom po slučaju). To je dizajn-promjena od ~3 h, ne još jedan run.
