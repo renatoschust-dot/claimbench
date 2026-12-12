@@ -1,0 +1,13 @@
+#!/bin/bash
+cd /root/work/harnessbench
+export HB_NO_SANDBOX=1 HB_TOOL_TIMEOUT=10 HB_CASE_TIMEOUT=120
+K=/root/.config/opencode/secrets/openrouter.key
+for r in 1 2 3; do
+  for k in 0 1 2 3 4 5 6 7; do
+    HB_SBX=/tmp/hb_w$k HB_LEDGER=/var/tmp/hb_ledger_w$k \
+    python3 -u runner.py --cases shardsk3/cases_v11_k3_w$k.jsonl --arm A \
+        --out results_v11k3_r${r}_w$k.jsonl --key $K > logk3_${r}_$k.txt 2>&1 &
+  done
+  wait
+done
+echo ALL_DONE

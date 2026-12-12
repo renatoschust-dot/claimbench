@@ -319,6 +319,20 @@ je statistički jasna.
 
 **Šta ostaje slabo:** `systemd_unit` (1/16) — model uopšte ne pozove alat za servise; `command` (7/21).
 
+### v11 stabilnost (k=3, slučajan uzorak 40 od 170)
+
+```
+run 1: 22/40 = 55,0 % [39,8–69,3]
+run 2: 26/40 = 65,0 % [49,5–77,9]
+run 3: 28/40 = 70,0 % [54,6–81,9]
+
+stabilno 27/40 (68 %) · pass^1 63,3 % · pass^3 47,5 %
+```
+
+**Kako čitati 71,2 %:** to je jedan run na 170 slučaja. Na uzorku od 40 sa tri ponavljanja srednja
+stopa je **63,3 %**, a `pass^3` (sva tri runa uspješna) **47,5 %**. Dakle: pojedinačna brojka je gornja
+granica pouzdanosti; za tvrdnju o „sposobnosti" koristi `pass^3`, za „može li uopšte" koristi `pass^1`.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
