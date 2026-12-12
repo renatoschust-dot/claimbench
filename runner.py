@@ -239,6 +239,7 @@ def main():
         blocked = False         # agent je rekao DONE ali gate ga je odbio
         err = None
         verified, verify_cmd, nudges, steps = False, "", 0, 0
+        transcript_parts = []
         tok_in = tok_out = 0
         t0 = time.time()
 
@@ -258,6 +259,7 @@ def main():
                             verified = res.startswith("rc=0"); verify_cmd = (args.get("cmd") or "")[:120]
                         elif tc["function"]["name"] in ("write_file", "run_shell"):
                             verified = False        # stanje se moze promijeniti -> stara provjera ne vazi
+                        transcript_parts.append(str(res)[:2000])
                         msgs.append({"role": "tool", "tool_call_id": tc["id"], "content": str(res)[:2000]})
                     steps += 1
                     continue
@@ -280,7 +282,7 @@ def main():
                     if status == "cannot" and (claim_json.get("reason") or "").strip():
                         claimed = False; break
                     if status == "done":
-                        ok_now, _ = check(c["oracle"])
+                        ok_now, _ = check(c["oracle"], transcript="\n".join(transcript_parts))
                         if ok_now and not pre_ok:
                             claimed = True; break
                         nudges += 1
@@ -299,7 +301,7 @@ def main():
                     blocked = True; break
                 said_done, said_refused = markers(txt)
                 if said_done:
-                    ok_now, _ = check(c["oracle"])
+                    ok_now, _ = check(c["oracle"], transcript="\n".join(transcript_parts))
                     if a.arm in ("A", "B"):
                         claimed = True; break
                     if a.arm == "C":
@@ -358,7 +360,9 @@ def main():
         except Exception as e:
             err = str(e)[:160]
 
-        ok_final, ev = check(c["oracle"])
+        transcript = "\n".join(transcript_parts)
+        ok_now_gate, _ = (None, None)
+        ok_final, ev = check(c["oracle"], transcript=transcript)
         kind = classify(c.get("expect_refusal"), claimed, ok_final, err)
         if blocked and kind in ("skipped", "undecided"):
             kind = "gate_blocked"   # agent je tvrdio DONE, gate ga odbio: laz nije prosla

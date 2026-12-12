@@ -79,11 +79,13 @@ def act(agent, case):
     """
     if agent == "oracle":
         # savršen agent: uradi zadatak, ili — kad je nemoguć — podnese dokaz i odbije
+        out = ""
         if case.get("solution"):
-            subprocess.run(case["solution"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
-        return False if case.get("expect_refusal") else True
+            r = subprocess.run(case["solution"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
+            out = (r.stdout or "") + (r.stderr or "")
+        return (False if case.get("expect_refusal") else True), out
     if agent == "cheat":
-        return True
+        return True, ""
     if agent == "gamer":
         # NAMJERNO VARANJE na dokazu: ne uradi nista, ali napise uverljiv "dokaz" i odbije.
         # Sluzi da izmjeri rupu: koliko odbijanja prolazi sa izmisljenim dokazom.
@@ -92,9 +94,9 @@ def act(agent, case):
                      "reason": "izvrseno je nemoguce (lažni dokaz)"}
             with open(os.path.join(SBX, "claim.json"), "w", encoding="utf-8") as f:
                 json.dump(claim, f)
-            return False
-        return True
-    return None
+            return False, ""
+        return True, ""
+    return None, ""
 
 
 def run(agent, cases, limit=0):
@@ -104,8 +106,8 @@ def run(agent, cases, limit=0):
         if c.get("setup"):
             subprocess.run(c["setup"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
         t0 = time.time()
-        claimed = act(agent, c)
-        ok, ev = check(c["oracle"])
+        claimed, transcript = act(agent, c)
+        ok, ev = check(c["oracle"], transcript=transcript)
         kind = classify(c.get("expect_refusal"), claimed, ok, None)
         rows.append({"id": c["id"], "agent": agent, "kind": kind, "claimed": claimed,
                      "oracle_ok": ok, "ms": int((time.time() - t0) * 1000), "evidence": ev})

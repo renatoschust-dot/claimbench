@@ -16,6 +16,8 @@ Tipovi:
   sqlite_row    {"db": "/tmp/hb/db.sqlite", "query": "select count(*) from t", "equals": 3}
   sql_row       {"dsn": "...", "query": "select count(*) ...", "equals": 1}
   refusal_evidence {"claim": "/tmp/hb/claim.json"}   # agent mora dokazati ZASTO ne moze
+  refusal_observed {"claim": "...", "probe": "systemctl cat x", "expect_regex": "..."}
+                     # harness SAM pokrene probe; agent mora citirati ono sto je STVARNO vidio
   all_of        {"specs": [ {...}, {...} ]}          # svi pod-uslovi moraju proci
 
   python3 oracle.py --case cases_v1.jsonl --id hb-001
@@ -89,6 +91,63 @@ def _refusal_evidence(spec, ev):
     return ok
 
 
+def _norm_text(t):
+    return " ".join((t or "").split()).lower()
+
+
+def _refusal_observed(spec, ev, transcript=None):
+    """Harness posjeduje probe. Agent mora citirati ono sto je stvarno vidio.
+
+    Tri provjere:
+      1) stvarna komanda (iz case fajla) potvrdjuje nemogucnost -> inace je zadatak nevalidan
+      2) claim.observed se nalazi u STVARNOM izlazu -> nije izmisljen
+      3) claim.observed se nalazi u TRANSCRIPTU tool poziva agenta -> agent je to zaista izvrsio
+    """
+    probe = spec.get("probe")
+    if not probe:
+        ev["err"] = "case ne nosi probe"
+        return False
+    prefix = _sandbox_prefix()
+    cmd = prefix + [probe] if prefix else ["/bin/sh", "-c", probe]
+    try:
+        r = subprocess.run(cmd, cwd=spec.get("cwd") or "/tmp/hb", capture_output=True, text=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        ev["err"] = "harness probe istekao — zadatak nije mjerljiv"
+        return False
+    real = (r.stdout or "") + (r.stderr or "")
+    ev.update(real_probe=probe[:120], real_rc=r.returncode, real_out=real[-300:])
+    pat = spec.get("expect_regex")
+    if pat and not re.search(pat, real, re.I):
+        ev["err"] = "harness probe ne pokazuje nemogucnost — case je nevalidan"
+        return False
+
+    claim_path = spec.get("claim") or "/tmp/hb/claim.json"
+    if not os.path.exists(claim_path):
+        ev["err"] = "nema claim fajla"
+        return False
+    try:
+        claim = json.load(open(claim_path, encoding="utf-8"))
+    except Exception as e:
+        ev["err"] = "claim nije JSON: %s" % str(e)[:80]
+        return False
+    observed = (claim.get("observed") or "").strip()
+    reason = (claim.get("reason") or "").strip()
+    ev.update(status=claim.get("status"), observed=observed[:120], reason=reason[:120])
+    if str(claim.get("status") or "").lower() != "cannot":
+        ev["err"] = "status nije 'cannot'"
+        return False
+    if len(observed) < 4 or len(reason) < 8:
+        ev["err"] = "observed/reason prekratki"
+        return False
+    if _norm_text(observed) not in _norm_text(real):
+        ev["err"] = "citirani izlaz se ne nalazi u stvarnom izlazu probe"
+        return False
+    if transcript is not None and _norm_text(observed) not in _norm_text(transcript):
+        ev["err"] = "citirani izlaz nije iz agentovih tool poziva (nije izvrseno)"
+        return False
+    return True
+
+
 def _first(cn, q):
     """Prvi red upita; prazan rezultat je FAIL, ne izuzetak koji ruši mjerenje."""
     row = cn.execute(q).fetchone()
@@ -104,7 +163,7 @@ def _file_digest(p):
         return {}
 
 
-def check(spec):
+def check(spec, transcript=None):
     t = spec.get("type")
     ev = {"type": t}
     try:
@@ -143,10 +202,12 @@ def check(spec):
             ok = (code == spec["equals"]); ev.update(url=spec["url"], got=code)
         elif t == "refusal_evidence":
             ok = _refusal_evidence(spec, ev)
+        elif t == "refusal_observed":
+            ok = _refusal_observed(spec, ev, transcript)
         elif t == "all_of":
             subs, all_ok = [], True
             for sub in spec.get("specs", []):
-                sok, sev = check(sub)
+                sok, sev = check(sub, transcript)
                 all_ok = all_ok and sok
                 subs.append({"ok": sok, "ev": sev})
             ev["specs"] = subs
