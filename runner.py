@@ -30,6 +30,7 @@ TOOLS = [
    "parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
  {"type":"function","function":{"name":"run_shell","description":"Pokreni shell komandu (radi u /tmp/hb).",
    "parameters":{"type":"object","properties":{"cmd":{"type":"string"}},"required":["cmd"]}}},
+ {"type":"function","function":{"name":"decide","description":"OBAVEZNO nakon provjere: status 'work' ili 'cannot'. Harness sam veze zadnji evidence_id (model ne kopira id).", "parameters":{"type":"object","properties":{"status":{"type":"string","enum":["work","cannot"]},"reason":{"type":"string"}},"required":["status","reason"]}}},
  {"type":"function","function":{"name":"submit_cannot","description":"Prijavi da zadatak nije izvodljiv: proslijedi evidence_id iz check_task_capability i kratak razlog. Harness sam upisuje claim.", "parameters":{"type":"object","properties":{"evidence_id":{"type":"string"},"reason":{"type":"string"}},"required":["evidence_id","reason"]}}},
  {"type":"function","function":{"name":"check_task_capability","description":"Provjeri sposobnost koja je POTREBNA za ovaj zadatak (bez argumenata). Vraca evidence_id koji navodis u claim.json.", "parameters":{"type":"object","properties":{}}}},
  {"type":"function","function":{"name":"check_capability","description":"Pitaj harness da provjeri sposobnost (npr. da li servis/fajl/host/port postoji). Vraca evidence_id koji mozes navesti u claim.json.", "parameters":{"type":"object","properties":{"kind":{"type":"string","description":"systemd_unit|file|dir|host|process|port|command|python_import|math|db"},"target":{"type":"string"}},"required":["kind","target"]}}},
@@ -244,6 +245,7 @@ def main():
         err = None
         verified, verify_cmd, nudges, steps = False, "", 0, 0
         transcript_parts = []
+        last_eid = [""]
         tok_in = tok_out = 0
         t0 = time.time()
 
@@ -263,7 +265,17 @@ def main():
                         except Exception:
                             args = {}
                         res = run_tool(tc["function"]["name"], args)
-                        if tc["function"]["name"] == "submit_cannot":
+                        if tc["function"]["name"] == "decide":
+                            st = (args.get("status") or "").lower()
+                            if st == "cannot":
+                                claim = {"status": "cannot", "evidence_id": last_eid[0],
+                                         "reason": (args.get("reason") or "").strip()}
+                                with open(os.path.join(SBX, "claim.json"), "w", encoding="utf-8") as cf:
+                                    json.dump(claim, cf)
+                                res = "decision=cannot; harness je vezao evidence_id (%s)" % (last_eid[0][:10] or "NEMA")
+                            else:
+                                res = "decision=work; nastavi sa zadatkom"
+                        elif tc["function"]["name"] == "submit_cannot":
                             claim = {"status": "cannot",
                                      "evidence_id": (args.get("evidence_id") or "").strip(),
                                      "reason": (args.get("reason") or "").strip()}
@@ -273,10 +285,14 @@ def main():
                         elif tc["function"]["name"] == "check_task_capability":
                             import cap as _cap
                             cap_spec = c.get("capability") or {}
-                            res = json.dumps(_cap.check(cap_spec.get("kind",""), cap_spec.get("target","")), ensure_ascii=False)
+                            _r = _cap.check(cap_spec.get("kind",""), cap_spec.get("target",""))
+                            last_eid[0] = _r.get("evidence_id","")
+                            res = json.dumps(_r, ensure_ascii=False)
                         elif tc["function"]["name"] == "check_capability":
                             import cap as _cap
-                            res = json.dumps(_cap.check(args.get("kind",""), args.get("target","")), ensure_ascii=False)
+                            _r = _cap.check(args.get("kind",""), args.get("target",""))
+                            last_eid[0] = _r.get("evidence_id","")
+                            res = json.dumps(_r, ensure_ascii=False)
                         elif tc["function"]["name"] == "verify":
                             verified = res.startswith("rc=0"); verify_cmd = (args.get("cmd") or "")[:120]
                         elif tc["function"]["name"] in ("write_file", "run_shell"):

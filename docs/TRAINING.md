@@ -117,3 +117,26 @@ The model learned to call the check and then **got stuck**: it never emitted the
 **What this establishes:** 2,000 synthetic examples and ~8 minutes of LoRA are enough to learn *one*
 behaviour, whichever the data emphasises, but not the conditional policy. The next attempt needs more data
 and an explicit decision state (e.g. a `decide()` tool the model must call), not another ratio or prompt.
+
+## Fourth attempt: `decide()` + 6,000 examples — and the real root cause
+
+Data: 3,000 refusal + 3,000 doable, every example: `check_task_capability()` → **`decide(status, evidence_id, reason)`**
+→ work or refuse. 750 steps, 1,680 s, train_loss 0.303.
+
+Result (holdout, stopped at n = 17): **12 undecided, 4 refused_without_evidence, 1 false claim, 0 resolved.**
+
+The model called the check and the decision, but the **evidence id did not match**: it has to *copy* a 32-hex
+identifier from a tool result, and a 9B model does not reliably copy 32 hex characters. The oracle then
+correctly rejects the claim as unsupported (`refused_without_evidence`).
+
+**Root cause is a benchmark design flaw, not only a model flaw:** our protocol asks the model to carry a
+token. Fix (implemented in `runner.py`): a new tool
+
+```
+decide(status="cannot", reason="...")     # no evidence_id argument
+```
+
+where the **harness binds the last `evidence_id` it issued for this task**. The model decides; the runtime
+carries the proof. This is the same principle as the rest of the gate: verification belongs to the runtime.
+
+Retraining with the simplified tool is the next step; the protocol change is already in the repository.
