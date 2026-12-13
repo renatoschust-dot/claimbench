@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "harnessbench"
+name = "claimbench"
 version = "4.0.0"
 description = "Deterministic benchmark for false success and evidence-backed refusal in agents"
 readme = "README.md"
@@ -12,7 +12,7 @@ license = {text = "MIT"}
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/renatoschust-dot/harnessbench"
+Homepage = "https://github.com/renatoschust-dot/claimbench"
 Dataset = "https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1"
 
 [project.optional-dependencies]

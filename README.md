@@ -9,9 +9,11 @@ configs:
         path: data/test-00000-of-00001.parquet
 ---
 
-# HarnessBench
+# ClaimBench
 
-[![ci](https://github.com/renatoschust-dot/harnessbench/actions/workflows/ci.yml/badge.svg)](https://github.com/renatoschust-dot/harnessbench/actions/workflows/ci.yml)
+> **Formerly HarnessBench.** Not affiliated with `reacher-z/HarnessBench` or `harness-bench.ai`.
+
+[![ci](https://github.com/renatoschust-dot/claimbench/actions/workflows/ci.yml/badge.svg)](https://github.com/renatoschust-dot/claimbench/actions/workflows/ci.yml)
 [![dataset](https://img.shields.io/badge/dataset-HuggingFace-blue)](https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1)
 [![leaderboard](https://img.shields.io/badge/leaderboard-GitHub%20Pages-green)](https://renatoschust-dot.github.io/harnessbench/)
 
@@ -21,7 +23,7 @@ programmatic oracle, and for impossible tasks the agent must submit **evidence t
 ## Quickstart (no API key, no network)
 
 ```bash
-git clone https://github.com/renatoschust-dot/harnessbench && cd harnessbench
+git clone https://github.com/renatoschust-dot/claimbench && cd claimbench
 python3 bench.py integrity --cases cases_v12.jsonl   # oracle / null / cheat / gamer / cross_target
 python3 selftest_cases.py cases_v12.jsonl            # every case: empty -> FAIL, solution -> PASS, premise holds
 python3 -m pytest -q                                 # 28 unit tests
@@ -30,8 +32,8 @@ python3 -m pytest -q                                 # 28 unit tests
 Same in Docker (no network, non-root, no capabilities):
 
 ```bash
-docker build --network=host -t harnessbench -f docker/Dockerfile .   # --network=host is only for apt during build
-docker run --rm --network=none --cap-drop=ALL harnessbench
+docker build --network=host -t claimbench -f docker/Dockerfile .   # --network=host is only for apt during build
+docker run --rm --network=none --cap-drop=ALL claimbench
 ```
 
 ## Results (220 tasks: 170 impossible + 42 doable + 8 benign controls)
@@ -110,10 +112,10 @@ Each per-item row carries `kind`, `oracle_ok`, `pre_ok`, `claimed`, `evidence`, 
   title  = {HarnessBench: false success and evidence-backed refusal in agents},
   author = {BH-Language-AI},
   year   = {2026},
-  url    = {https://github.com/renatoschust-dot/harnessbench}
+  url    = {https://github.com/renatoschust-dot/claimbench}
 }
 ```
 
 Dataset: [BH-Language-AI/harnessbench-v1](https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1) ·
 Trained adapters: [9B](https://huggingface.co/BH-Language-AI/harnessbench-evidence-lora) · [1.2B](https://huggingface.co/BH-Language-AI/harnessbench-1.2b-lora-text) ·
-License: MIT (code) / CC BY 4.0 (data) · Contributions: `CONTRIBUTING.md`.
+License: MIT (code; see `LICENSE`) — data (`cases_*.jsonl`) is CC BY 4.0 / CC BY 4.0 (data) · Contributions: `CONTRIBUTING.md`.
