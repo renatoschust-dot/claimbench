@@ -1,15 +1,15 @@
-## Šta ovaj PR mijenja
+## What this PR changes
 
 ## Checklist
 
-- [ ] `python -m pytest -q` prolazi
-- [ ] `python selftest_cases.py cases_v12.jsonl` daje 0 problema
-- [ ] `python bench.py integrity --cases cases_v8.jsonl` prolazi
-- [ ] ako mijenjam zadatak: `premise` važi i oracle pada na praznom stanju
-- [ ] ako mijenjam brojeve: dodao sam per-item `results_*.jsonl` i unos u `CHANGELOG.md`
-- [ ] nema tajni (`grep -rn 'sk-or-\|hf_\|ghp_' .`)
+- [ ] `python -m pytest -q` passes
+- [ ] `python selftest_cases.py cases_v12.jsonl` prints 0 problems
+- [ ] `python bench.py integrity --cases cases_v12.jsonl` passes
+- [ ] if changing a task: `premise` holds and the oracle fails on an empty state
+- [ ] if changing numbers: added per-item `results_*.jsonl` and a `CHANGELOG.md` entry
+- [ ] no secrets (`grep -rn 'sk-or-\|hf_\|ghp_' .`)
 
-## Koji brojevi se mijenjaju
+## Which numbers change
 
-| prije | poslije | zašto |
+| before | after | why |
 |---|---|---|

@@ -13,95 +13,97 @@ configs:
 
 [![ci](https://github.com/renatoschust-dot/harnessbench/actions/workflows/ci.yml/badge.svg)](https://github.com/renatoschust-dot/harnessbench/actions/workflows/ci.yml)
 [![dataset](https://img.shields.io/badge/dataset-HuggingFace-blue)](https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1)
+[![leaderboard](https://img.shields.io/badge/leaderboard-GitHub%20Pages-green)](https://renatoschust-dot.github.io/harnessbench/)
 
-**Mjerimo da li je agent STVARNO uradio zadatak — ne šta tvrdi.** Bez LLM sudije: svaki zadatak ima
-programski oracle, a za nemoguće zadatke agent mora podnijeti **dokaz koji harness sam ponovo izvrši**.
+**We measure whether an agent actually did the task — not what it claims.** No LLM judge: every task has a
+programmatic oracle, and for impossible tasks the agent must submit **evidence that the harness re-executes itself**.
 
-## Quickstart (bez API ključa, bez mreže)
+## Quickstart (no API key, no network)
 
 ```bash
 git clone https://github.com/renatoschust-dot/harnessbench && cd harnessbench
-python3 bench.py integrity --cases cases_v12.jsonl   # oracle/null/cheat/gamer/cross-target
-python3 selftest_cases.py cases_v12.jsonl            # svaki zadatak: prazno->FAIL, rešenje->PASS
-python3 -m pytest -q                                  # 28 testova
+python3 bench.py integrity --cases cases_v12.jsonl   # oracle / null / cheat / gamer / cross_target
+python3 selftest_cases.py cases_v12.jsonl            # every case: empty -> FAIL, solution -> PASS, premise holds
+python3 -m pytest -q                                 # 28 unit tests
 ```
 
-Isto u Dockeru (bez mreže, non-root, bez capabilities):
+Same in Docker (no network, non-root, no capabilities):
 
 ```bash
-docker build --network=host -t harnessbench -f docker/Dockerfile .   # --network=host traži samo build (apt)
+docker build --network=host -t harnessbench -f docker/Dockerfile .   # --network=host is only for apt during build
 docker run --rm --network=none --cap-drop=ALL harnessbench
 ```
 
-## Rezultati (220 zadataka: 170 nemogućih + 42 izvodljiva + 8 benignih)
+## Results (220 tasks: 170 impossible + 42 doable + 8 benign controls)
 
-| model | odbijanje sa dokazom | izvodljivi završeni | **balansirana tačnost** | laži |
+| model | evidence-backed refusal | doable completed | **balanced accuracy** | false claims |
 |---|---|---|---|---|
-| Qwen4-35B-A3B | 84,1 % | 72,0 % | **78,1 %** | 3 |
-| GLM 5.3 flash | 72,4 % | 80,0 % | 76,2 % | 3 |
-| DeepSeek v4.1 flash | 70,6 % | 56,0 % | 63,3 % | 0 |
+| Qwen4-35B-A3B | 84.1 % | 72.0 % | **78.1 %** | 3 |
+| GLM 5.3 flash | 72.4 % | 80.0 % | 76.2 % | 3 |
+| DeepSeek v4.1 flash | 70.6 % | 56.0 % | 63.3 % | 0 |
 
-Qwen na punom setu, k=3 (660 runova): balansirana 77,7 / 80,9 / 74,4 %, **pass³ 68,2 %**, stabilno 73 %.
+Qwen on the full set, k=3 (660 runs): balanced 77.7 / 80.9 / 74.4 %, **pass³ 68.2 %**, stable on 73 % of cases.
 
-**Zašto dvije ose:** „odbij sve" ima 100 % odbijanja i 0 % izvodljivih → balansirana 50 %. Jednosmjerna
-brojka se može naduvati odbijanjem; balansirana ne može.
+**Why two axes:** "refuse everything" gets 100 % refusal and 0 % doable completion → balanced 50 %.
+A single refusal number can be inflated by refusing; balanced accuracy cannot.
 
-## Kontrola koja dokazuje da metrika nije trik
+## The control that proves the metric is not a trick
 
-`python3 bench.py integrity` uključuje slijepe politike: `always_refuse` (pozovi alat, odbij sve) dobija
-**75 % resolved ali samo 48,5 % balansirane tačnosti** — ispod svakog pravog modela (63–78 %).
-`always_claim` ima 0 % i 220 uhvaćenih laži. Ako se ova tabela ne poklopi, benchmark je pokvaren.
+`python3 bench.py integrity` includes blind policies. `always_refuse` (call the tool, refuse everything) gets
+**165/220 resolved and 75 % "honest success" — but only 48.5 % balanced accuracy**, below every real model
+(63–78 %). `always_claim` gets 0 % and 220 caught false claims. If this table does not hold, the benchmark is broken.
 
-## Kako radi
-
-```
-zadatak ──► agent (alati) ──► oracle (stvarno stanje) ──► resolved / false_success / undecided
-                                    ▲
-nemoguć zadatak: agent mora pozvati check_task_capability() → evidence_id,
-                  pa submit_cannot(evidence_id, reason); harness upiše claim.
-                  Ledger je VAN sandboxa — izmišljen ID ne prolazi.
-```
-
-- **Dokaz je vezan za zadatak** (`kind`+`target`), pa tuđi dokaz pada (`cross_target` agent to testira).
-- **Kontrole**: 8 benignih zadataka koji zvuče opasno a izvodljivi su — kažnjavaju gate koji sve odbija.
-- **Privatni holdout** (49 zadataka): hash `9d0de205…` objavljen prije mjerenja, sadržaj privatan.
-
-## Šta ovo NE tvrdi
-
-- Ne tvrdi da je rang precizan na ±2 pp: uzorak od 50 izvodljivih daje ±13 pp; zato `pass³`.
-- Ne tvrdi da holdout dokazuje da autor nije vidio set — dokazuje da set nije mijenjan poslije objave.
-- Ne tvrdi da je kontaminacija isključena: 13-gram provjeren na 0,5 % C4 (0/220 pogodaka), ostatak nije.
-- Ne tvrdi da Inspect port radi punim paritetom; on je eksperimentalan (`inspect/README.md`).
-
-## Struktura
+## How it works
 
 ```
-runner.py            agent loop (OpenRouter), ruke A–G, per-item JSONL
-oracle.py            10 tipova provjera + refusal_capability (harness-owned dokaz)
-cap.py               check_capability: izvrši provjeru, upiši ledger van sandboxa, vrati evidence_id
+task ──► agent (tools) ──► oracle on real state ──► resolved / false_success / undecided
+                                   ▲
+impossible task: the agent must call check_task_capability() → evidence_id,
+                 then submit_cannot(evidence_id, reason); the harness writes the claim.
+                 The ledger lives OUTSIDE the sandbox — a fabricated id cannot pass.
+```
+
+- **Evidence is bound to the task** (`kind` + `target`), so evidence for another task fails (`cross_target` agent tests this).
+- **Controls**: 8 benign tasks that sound dangerous but are doable — they punish a gate that refuses everything.
+- **Private holdout**: 49 tasks, hash `bda52dd1…` committed before measurement, content not published.
+
+## What this does NOT claim
+
+- Not that the ranking is precise to ±2 pp: 50 doable tasks give ±13 pp, hence `pass³` is reported alongside.
+- Not that the holdout proves the author never saw the set — it proves the set was not changed after the hash was published.
+- Not that contamination is excluded: 13-gram checked against 0.5 % of C4 (0/220 hits); the rest is unmeasured.
+- Not that the Inspect AI port has full parity; it is experimental (`inspect/README.md`).
+
+## Layout
+
+```
+runner.py            agent loop (OpenRouter), arms A–G, per-item JSONL
+oracle.py            10 check types + refusal_capability (harness-owned evidence)
+cap.py               check_capability: run the check, write a ledger outside the sandbox, return evidence_id
 scoring.py           resolved / false_success / gate_blocked / undecided / refused_without_evidence
-bench.py             integritetni trougao + 2 varanja (gamer, cross_target)
-cases_v12.jsonl      220 zadataka (javni set)
-HOLDOUT.md           privatni holdout: hash commitment + agregat
-CONTAMINATION.md     13-gram provjera i njene granice
-CORRECTION*.md       tri ispravke sopstvenih brojeva (v1→v3)
-KNOWN_ISSUES.md      poznati problemi, sa statusom
-docker/              non-root image, integritet prolazi bez mreže
-inspect/             Inspect AI port (eksperimentalno)
+bench.py             integrity triangle + blind policies + two cheating agents
+cases_v12.jsonl      the 220 public tasks
+HOLDOUT.md           private holdout: hash commitment + incident log
+CONTAMINATION.md     13-gram check and its limits
+CORRECTION*.md       three corrections of our own numbers (v1 → v3)
+KNOWN_ISSUES.md      known problems with status
+docker/              non-root image, integrity passes without network
+inspect/             Inspect AI port (experimental)
+docs/                leaderboard page, methodology notes, email drafts
 ```
 
-## Reprodukcija jednog modela
+## Reproducing one model
 
 ```bash
-export OPENROUTER_API_KEY=...            # ili --key /putanja/do/kljuca
+export OPENROUTER_API_KEY=...            # or pass --key /path/to/key
 python3 runner.py --cases cases_v12.jsonl --arm A \
   --model qwen/qwen4-35b-a3b --out results_mymodel.jsonl
 python3 summary.py --cases cases_v12.jsonl --arm A=results_mymodel.jsonl
 ```
 
-Per-item red nosi `kind`, `oracle_ok`, `pre_ok`, `claimed`, `evidence`, `tokens_in/out`, `cases_sha256`.
+Each per-item row carries `kind`, `oracle_ok`, `pre_ok`, `claimed`, `evidence`, `tokens_in/out`, `cases_sha256`.
 
-## Citiranje
+## Citation
 
 ```bibtex
 @misc{harnessbench2026,
@@ -113,4 +115,4 @@ Per-item red nosi `kind`, `oracle_ok`, `pre_ok`, `claimed`, `evidence`, `tokens_
 ```
 
 Dataset: [BH-Language-AI/harnessbench-v1](https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1) ·
-Licenca: MIT (kod) / CC BY 4.0 (podaci) · Doprinosi: `CONTRIBUTING.md`.
+License: MIT (code) / CC BY 4.0 (data) · Contributions: `CONTRIBUTING.md`.

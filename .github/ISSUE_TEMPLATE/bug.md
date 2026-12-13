@@ -1,11 +1,11 @@
 ---
-name: Bug / wrong number
+name: Bug or wrong number
 about: Oracle, case or measurement is wrong
 labels: bug
 ---
 
-**Šta je pogrešno**
+**What is wrong**
 
-**Dokaz** (komanda + izlaz, fajl:linija)
+**Evidence** (command + output, file:line)
 
-**Da li mijenja objavljene brojeve** (da/ne/ne znam)
+**Does it change published numbers?** (yes/no/unknown)

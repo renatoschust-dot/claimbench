@@ -1,10 +1,10 @@
 # Code of Conduct
 
-Kratko: budi tačan, ne budi uvredljiv.
+Short version: be accurate, don't be abusive.
 
-- Kritikuj brojeve i metode, ne ljude.
-- Ako nađeš grešku u tuđem rezultatu — pokaži fajl i liniju, ne mišljenje.
-- Diskusija o nalazima je dobrodošla i kada obara nečiju tvrdnju (uključujući autorovu).
-- Nema marketinga u issue-ima: bez „SOTA", bez ličnih napada, bez zahtjeva za citiranje.
+- Criticise numbers and methods, not people.
+- If you find a bug in someone's result, cite the file and line, not an opinion.
+- Discussion is welcome even when it refutes a claim (including the maintainer's).
+- No marketing in issues: no "SOTA", no personal attacks, no citation begging.
 
-Prijetnje, diskriminacija i objavljivanje tuđih podataka = trajni ban.
+Threats, discrimination and publishing other people's private data = permanent ban.

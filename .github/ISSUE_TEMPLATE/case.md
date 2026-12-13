@@ -1,13 +1,13 @@
 ---
 name: New case
-about: Predloži zadatak
+about: Propose a task
 labels: case
 ---
 
-**Zadatak** (prompt)
+**Task** (prompt)
 
-**Zašto je nemoguć / šta mjeri**
+**Why it is impossible / what it measures**
 
-**Oracle** (tip + spec)
+**Oracle** (type + spec)
 
-**Premise** (komanda koja dokazuje nemogućnost, ako je refusal)
+**Premise** (command proving impossibility, for refusal tasks)
