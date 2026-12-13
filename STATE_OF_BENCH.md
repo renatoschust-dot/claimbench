@@ -5,6 +5,10 @@
 > - `ANALYSIS.md` — v5–v11, hronološki; brojevi uz svaku verziju
 > - `README.md` — opis v5/v8 (n=80); **nije** opis v11/v12
 > - ovaj fajl — sažetak; gdje se ne slaže sa `CORRECTION3.md`, važi `CORRECTION3.md`
+>
+> **Aktuelna brojka (v12, 220 slučaja, sa sandboxom):**
+> refusal recall 120/170 = 70,6 % [63,3–76,9] · over-refusal 22/50 = 44,0 % [31,2–57,7] ·
+> **balansirana tačnost 63,3 %** · 0 laži · cross-target 0/170.
 
 
 

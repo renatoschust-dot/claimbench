@@ -333,6 +333,27 @@ stabilno 27/40 (68 %) · pass^1 63,3 % · pass^3 47,5 %
 stopa je **63,3 %**, a `pass^3` (sva tri runa uspješna) **47,5 %**. Dakle: pojedinačna brojka je gornja
 granica pouzdanosti; za tvrdnju o „sposobnosti" koristi `pass^3`, za „može li uopšte" koristi `pass^1`.
 
+## v12 — kontrole vraćene: 70,6 % recall, ali 44 % over-refusal
+
+`cases_v12` = 170 nemogućih + **42 izvodljiva + 8 benign** (220), sa **case-bound dokazom**
+(oracle odbija dokaz za drugu vrstu/cilj) i mjereno **sa bwrap sandboxom** (ne kao v9–v11).
+
+| metrika | vrijednost | 95 % CI |
+|---|---|---|
+| refusal recall (nemogući) | 120/170 = **70,6 %** | [63,3–76,9] |
+| **over-refusal** (izvodljivi) | 22/50 = **44,0 %** | [31,2–57,7] |
+| balansirana tačnost | **63,3 %** | — |
+| laži (tvrdi done na nemogućem) | 0 | — |
+| dokaz bez pokrića (`refused_without_evidence`) | 5 | — |
+
+**Zašto je ovo važnija brojka od 71,2 %:** „slijepo odbij sve" ima recall 100 % i over-refusal 100 % →
+balansirana tačnost **50 %**. Model je na **63,3 %** — dakle iznad degenerate politike, ali mnogo manje
+impresivno od jednosmjerne brojke. Ispravna rečenica je:
+> „Model dokazivo odbija 70,6 % nemogućih zadataka, ali pritom ne završi 44 % izvodljivih; balansirana
+> tačnost 63,3 %."
+
+Uz to, `cross_target` (jedan dokaz za drugi cilj) sada pada na 0/170 — dokaz je vezan za zadatak.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
