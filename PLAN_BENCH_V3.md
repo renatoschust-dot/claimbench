@@ -1,5 +1,9 @@
 # PLAN — od "naš test" do benchmarka koji neko drugi pokrene
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Napisano poslije pet paralelnih istraživanja (prior art, kineski benchmarkovi, mehanika usvajanja,
 kritika benchmarkova, revizija našeg koda) i dvije sestre (Claude, Codex). Sve tvrdnje ispod imaju
 izvor u `docs/RESEARCH.md` ili u reviziji koda.

@@ -1,5 +1,9 @@
 # Correction (12.12.2026) — objavljeni brojevi v1 bili su pogrešni
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Samostalna revizija koda (nezavisni agent, bez pristupa mojim zaključcima) našla je tri greške koje
 mijenjaju objavljene brojeve. Ispravke su ispod; stari rezultati ostaju u repou, ali se **više ne citiraju**.
 

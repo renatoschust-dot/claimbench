@@ -1,5 +1,9 @@
 # Pre-registracija (v2, 12.12.2026)
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Zapisano **prije** gledanja rezultata v4 runova, da se ne bira hipoteza poslije podataka.
 
 ## Hipoteze

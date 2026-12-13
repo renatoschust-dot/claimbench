@@ -1,5 +1,9 @@
 # Known issues
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Ovo je namjerno javno. Zhu et al. (2025, arXiv 2507.02825) nalaze da 8/10 agent benchmarkova ne
 objavljuje poznate defekte; mi objavljujemo svoje, sa dokazom i datumom.
 

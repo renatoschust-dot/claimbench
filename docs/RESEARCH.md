@@ -1,5 +1,9 @@
 # Šta drugi imaju (i šta od toga mijenja naš dizajn)
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Istraživanje je rađeno 12.12.2026. preko četiri paralelna agenta (benchmark prior art, proizvodi/gate
 mehanizmi, literatura o lažnom uspjehu, revizija našeg koda). Citati su provjereni gdje je naveden link;
 sve što nije provjereno eksplicitno je označeno.

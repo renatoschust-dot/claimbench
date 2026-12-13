@@ -1,5 +1,9 @@
 # Ispravka 3 — nalazi nezavisne revizije (13.12.2026)
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Revizija (agent, bez pristupa mojim zaključcima) izvršila je mjerenja i našla pet stvari koje mijenjaju
 tvrdnje. Sve su provjerene prije nego su zapisane; popravke su označene.
 

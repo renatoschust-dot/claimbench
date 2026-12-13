@@ -1,5 +1,9 @@
 # HarnessBench v2 — šta je izmjereno i šta to znači
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Sve tabele se generišu iz artefakata (`make_tables.py`), a ne prepisuju iz sjećanja. Brojevi iz v1 su
 ispravljeni — vidi [`CORRECTION.md`](CORRECTION.md).
 

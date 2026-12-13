@@ -1,5 +1,9 @@
 # Experiment scripts (arhiva)
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Ove skripte su **tačno ono što je pokrenuto** za objavljene rezultate — zato su u repou, ali nisu
 prenosive: sadrže putanje sa mašine na kojoj su rađene (`/root/work/harnessbench`, ključ na
 `/root/.config/opencode/secrets/openrouter.key`).

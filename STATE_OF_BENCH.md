@@ -1,5 +1,9 @@
 # Stanje benchmarka
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 > **Koji dokument važi za koju verziju (13.12.2026):**
 > - `CORRECTION3.md` — najnoviji nalazi revizije (obavezno pročitati prvo)
 > - `ANALYSIS.md` — v5–v11, hronološki; brojevi uz svaku verziju

@@ -1,5 +1,9 @@
 # Case schema
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 Every case is one JSON object per line in `cases_*.jsonl`:
 
 ```json

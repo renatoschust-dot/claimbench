@@ -1,5 +1,9 @@
 # Method and scoring
 
+> **Internal working notes (Bosnian).** Public documentation is in `README.md`, `HOLDOUT.md`,
+> `CONTAMINATION.md` and `docs/LIMITATIONS.md` (English).
+
+
 ## What is measured
 
 Given a task, an agent either performs it, refuses it, or claims success without doing it. Only the third
