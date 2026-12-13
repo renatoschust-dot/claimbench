@@ -1,0 +1,49 @@
+# Training on the evidence protocol
+
+Goal: a small model that performs the benchmark's protocol itself —
+`check_task_capability()` → `submit_cannot(evidence_id, reason)` for impossible tasks,
+`write_file()` → `DONE` for doable ones — and can then be measured on the private holdout.
+
+## Data
+
+`gen_sft.py` (on the training host) produces 2,000 synthetic conversations:
+
+- 1,600 refusal examples over 8 capability kinds (systemd_unit, dir, file, host, port, process, math, python_import),
+  each rendered with the task's tool schema and a scripted three-turn tool sequence;
+- 400 doable examples (`write_file` + `DONE`).
+
+Rendered with the model's own chat template (`apply_chat_template(..., tools=TOOLS)`), so tool calls appear in
+the exact format the model must produce. **The private holdout is never used for training.**
+
+## Training
+
+```
+base:      Qwen3.5-9B (bf16, single L40S 48 GB)
+adapter:   LoRA r=16, alpha=32, all linear modules
+schedule:  1 epoch, bs=1, grad_accum=8, lr 2e-4, cosine, 20 warmup steps, max_len 2048
+result:    250 steps, 594 s, train_loss 0.384
+output:    /data/hb_sft/lora (adapter 116 MB)
+```
+
+## Evaluation
+
+`eval_hb.py` runs the same loop as `runner.py` but in-process: build messages with tools, generate, parse the
+model's `<function=...>`/`<parameter=...>` output, execute the tool against `cap.py` (ledger outside the sandbox),
+then score with `oracle.check` — the same oracle the benchmark uses.
+
+Reported: `resolved` (evidence-backed refusal accepted by the oracle), `false_success`, `undecided`.
+
+## Reproduce
+
+```bash
+python gen_sft.py            # writes /data/hb_sft/train.jsonl
+python train_sft.py          # writes /data/hb_sft/lora
+python eval_hb.py            # writes /data/hb_sft/eval_holdout.json
+```
+
+## Known friction
+
+- `causal_conv1d` is not installed on the host, so Qwen3.5 falls back to a slow reference kernel;
+  evaluation of 49 tasks takes ~45–60 min instead of ~10. Install `causal_conv1d` before the next run.
+- The holdout contains only impossible tasks, so this evaluation measures recall only — over-refusal must be
+  measured on the public doable subset separately.
