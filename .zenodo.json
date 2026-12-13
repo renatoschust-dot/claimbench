@@ -1,0 +1,11 @@
+{
+  "title": "HarnessBench: deterministic benchmark for false-success and evidence-backed refusal in agents",
+  "description": "220 tasks (170 impossible with harness-owned capability evidence, 42 doable, 8 benign). Programmatic oracles, no LLM judge. Measures false success, over-refusal and balanced accuracy. Includes integrity triangle (oracle/null/cheat/gamer/cross-target) and a private hash-committed holdout.",
+  "creators": [{"name": "BH-Language-AI"}],
+  "license": "MIT",
+  "upload_type": "software",
+  "keywords": ["benchmark", "agents", "evaluation", "false success", "evidence", "reproducibility"],
+  "related_identifiers": [
+    {"identifier": "https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

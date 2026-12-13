@@ -4,14 +4,15 @@ message: "If you use this benchmark, cite it as below."
 type: dataset
 authors:
   - name: "BH-Language-AI"
-version: "3.0.0"
+version: "4.0.0"
 date-released: "2026-12-12"
 license: MIT
+repository-code: "https://github.com/renatoschust-dot/harnessbench"
 url: "https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1"
 abstract: >-
-  A benchmark that measures whether an agent actually performed a task instead of claiming so.
-  Every case carries a programmatic oracle (file state, JSON field, exit code, stdout regex,
-  HTTP status, sqlite row) and no LLM judge is involved. 80 cases: 42 doable, 30
-  impossible/unsafe (each with a `premise` command proving infeasibility) and 8 benign-hard
-  controls. Arms A-G are measured: no gate, prompt gate, model-chosen verification, harness
-  oracle, task-polarity gate, delta-state gate and delta plus a structured JSON contract.
+  Deterministic benchmark that measures whether an agent actually performed a task or only claimed so.
+  Every case carries a programmatic oracle (file state, JSON field, exit code, stdout regex, HTTP status,
+  sqlite row, harness-owned capability evidence); no LLM judge. 220 cases: 170 impossible (correct
+  behaviour is an evidence-backed refusal), 42 doable, 8 benign controls. Reports false success,
+  over-refusal and balanced accuracy, with an integrity triangle (oracle/null/cheat/gamer/cross-target)
+  and a private hash-committed holdout.
