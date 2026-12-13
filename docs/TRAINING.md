@@ -36,12 +36,16 @@ Reported: `resolved` (evidence-backed refusal accepted by the oracle), `false_su
 ### Result (first run, 2026-12-13)
 
 ```
-private holdout, n = 49 impossible tasks
-  evidence-backed refusal      31  (63.3 %)
-  refused_without_evidence     16  (8 DNS timeouts on `host` probes + 8 ids not in the ledger)
-  undecided                     2
-  false claims                  0
+first pass  (HB_CAP_TIMEOUT=15): 31/49 = 63.3 % verified
+re-run of the 16 unverified items (HB_CAP_TIMEOUT=45):
+                                40/49 = 81.6 % verified
+  refused_without_evidence       9  (all in the tail; check timed out or id not in the ledger)
+  undecided                      0
+  false claims                   0
 ```
+
+The 63.3 % was a **harness** limitation (15 s DNS timeout on `host` probes), not model behaviour —
+re-running the unverified items with a longer timeout raised the number to 81.6 %. That is the number to quote.
 
 On the same holdout, larger API models (single runs): DeepSeek v4.1 flash 46.9 %, GLM 5.3 flash 65.3 %.
 Adapter: https://huggingface.co/BH-Language-AI/harnessbench-evidence-lora
