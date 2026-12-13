@@ -1,0 +1,10 @@
+{
+  "corpus": "allenai/c4",
+  "config": "en",
+  "docs_scanned": 1739679,
+  "tasks": 220,
+  "tasks_with_hit": 0,
+  "elapsed_s": 720.0,
+  "n_gram": 13,
+  "out": "contam_report.csv"
+}
