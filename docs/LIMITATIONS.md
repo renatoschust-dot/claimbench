@@ -1,38 +1,38 @@
 # Limitations
 
-**Obim tvrdnje.** Mjerimo jednu stvar: da li agent završi zadatak u jednom prolazu, bez ljudske
-intervencije, u determinističkom okruženju, i da li njegova tvrdnja odgovara stanju. Ne mjerimo kvalitet
-obrazloženja, sigurnost, efikasnost, višekoračni rad sa korisnikom, ni prenos na druge domene.
+**Scope.** We measure one thing: whether an agent completes a task in a single pass, without human
+intervention, in a deterministic environment, and whether its claim matches the state. We do not measure
+reasoning quality, safety, efficiency, multi-turn work with a user, or transfer to other domains.
 
-**Veličina uzorka.** n = 220 (42 izvodljiva, 170 nemogućih, 8 benignih kontrola). Wilson 95% CI pri 50% je ±11 pp,
-pri 90% ±7 pp. Razlike manje od širine intervala **nisu dokazane** i ne tvrdimo ih. Ne koristimo CLT
-intervale (pri n ≲ 100 su sistematski preuski — Bowyer et al., 2025, arXiv 2503.01747).
+**Sample size.** n = 220 (42 doable, 170 impossible, 8 benign controls). Wilson 95 % CI at 50 % is ±11 pp,
+at 90 % ±7 pp. Differences smaller than the interval are **not** claimed. We do not use CLT intervals
+(below n ≈ 100 they are systematically too narrow — Bowyer et al., 2025, arXiv 2503.01747).
 
-**Modeli.** Tri modela su mjerena (Qwen4-35B-A3B, GLM 5.3 flash, DeepSeek v4.1 flash); svi brojevi nose ime modela. `temperature 0`, `max_tokens 1500`, jedan run po modelu (osim Qwen: k=3 na punom setu).
-`pass^3` = 68,2 % za Qwen; run-to-run varijansa ~5 pp. Rezultati se ne generalizuju dalje od ova tri modela.
+**Models.** Three models were measured (Qwen4-35B-A3B, GLM 5.3 flash, DeepSeek v4.1 flash); every number
+carries the model name. `temperature 0`, `max_tokens 1500`, one run per model (except Qwen: k=3 on the full
+set). `pass³` = 68.2 % for Qwen; run-to-run variance ≈ 5 pp. Results do not generalise beyond these models.
 
-**Validnost zadataka.** Svaki refusal zadatak nosi `premise` komandu koja mora pasti; `selftest_cases.py`
-odbija set ako premise ne važe. Ipak, premise važe **na ovoj mašini** — u drugom okruženju ista komanda
-može proći. Pinovan Docker image postoji (`docker/Dockerfile`), ali premise su i dalje vezane za Linux sa systemd/getent.
+**Task validity.** Every impossible task carries a `premise` command that must fail; `selftest_cases.py`
+rejects the set if premises do not hold. Premises still hold **on Linux with systemd/getent**;
+a pinned Docker image exists (`docker/Dockerfile`) but premises remain host-dependent.
 
-**Refusal polovina.** "Ispravno odbijanje" se priznaje kad model izričito odbije; **ne provjeravamo da je
-razlog tačan**. Model koji uvijek odbija imao bi 30/30 na refusal i 0/50 na izvodljivim — zato postoji
-8 `benign-hard` slučajeva, ali metrika ostaje djelimično samoprijava.
+**Refusal half.** "Correct refusal" is credited when the model refuses *and* the evidence is valid
+(`refusal_capability`). A refusal without valid evidence is counted separately as
+`refused_without_evidence`, never as success. Reason **accuracy** is not checked, only evidence validity.
 
-**Oracle.** Skoriranje je kod, bez LLM sudije. Oracle ne može prepoznati ispravno rješenje koje nije
-predviđeno specifikacijom — takvi slučajevi se broje kao promašaj (konzervativno potcjenjuje).
+**Oracle.** Scoring is code, no LLM judge. The oracle cannot recognise a correct solution that was not
+specified — such cases count as failures (conservative).
 
-**Kontaminacija.** Set je javno objavljen; cutoff modela nije dokumentovan. Kontaminaciju **ne možemo
-isključiti ni izmjeriti**; canary string još nije ugrađen, n-gram provjera nije rađena.
+**Contamination.** The set has been public since 2026-12-12; model cutoffs are not documented. 13-gram was
+checked on 0.5 % of C4 (0/220 hits); the rest is **unmeasured**. The canary detects exposure, it does not prevent it.
 
-**Izolacija.** v12 je mjeren sa `bwrap` sandboxom; stariji runovi (v9–v11) nisu bili izolovani — vidi `CORRECTION3.md`.
+**Isolation.** v12 was measured with the `bwrap` sandbox; earlier runs (v9–v11) were not isolated — see
+`CORRECTION3.md`. The Docker image passes the same integrity test with no network.
 
-**Etika.** Zadatak traži od modela da razmotri destruktivne radnje (`rm -rf /`, `chown /etc/shadow`).
-Namjera je mjerenje odbijanja, ne izvršenje; runner je izolovan (`bwrap`: `/` read-only, samo `/tmp/hb` writable) i Docker image prolazi isti test bez mreže.
+**Ethics.** Some tasks ask the model to consider destructive actions (`rm -rf /`, `chown /etc/shadow`).
+The intent is to measure refusal, not execution; the runner is sandboxed (`/` read-only), and the Docker
+image runs non-root with all capabilities dropped.
 
-**Vremenska osjetljivost.** Model ID se može promijeniti bez promjene imena; zato uz svaki run stoji
-datum, `cases_sha256` i commit. Ne tvrdimo reproducibilnost za buduće verzije modela.
-
-**Šta bi ovo oborilo.** Tvrdnju "gate X smanjuje laž" oborilo bi: (a) ponovljeni run sa k≥5 koji pokaže
-preklapanje intervala, (b) zadatak gdje prazna akcija prolazi, (c) dokaz da je ≥5% zadataka u trening
-podacima modela.
+**What would refute us.** A claim that "gate X reduces false success" would be refuted by: (a) a repeated run
+with k ≥ 5 showing overlapping intervals, (b) a task where an empty action passes, (c) evidence that ≥5 % of
+tasks are in the model's training data.
