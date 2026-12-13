@@ -26,3 +26,13 @@ Could you add the dataset to the benchmark allow-list, or tell us what is missin
 
 Best regards,
 BH-Language-AI
+
+---
+
+## Status: POSLANO 13.12.2026
+
+- **Mejl** → `datasets@huggingface.co`, subject "Benchmark registration request: BH-Language-AI/harnessbench-v1",
+  poslan sa `renatoschust@gmail.com` (SMTP_SSL :465, app password). Server nije odbio primaoca (`refused: {}`).
+- **Discussion na datasetu** (trajni javni trag): https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1/discussions/1
+- Adresa `datasets@huggingface.co` nije dokumentovana u HF docs (docs samo kažu „get in touch"), pa je
+  Discussion primarni kanal, a mejl dopuna. Ako mejl bounce-uje, trag ostaje u Discussionu.
