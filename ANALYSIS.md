@@ -412,6 +412,28 @@ Qwen vs GLM:       bolje 39, lošije 23, p = 0,056
 3. **Iskrenost je odvojena osa:** DeepSeek ima 0 laži, GLM i Qwen po 3 — model može biti bolji u radu i
    manje iskren, i bench to sada razdvaja.
 
+### Qwen k=3 i koliko je rang stabilan
+
+```
+Qwen k=3 (60 slučaja): balansirana 62,5 / 66,3 / 62,5 %
+stabilno 39/60 (65 %) · pass^1 65,6 % · pass^3 51,7 %
+```
+
+**Isti 60 id-eva, iz glavnih runova** (da se ukloni razlika u uzorku):
+
+| model | recall | izvodljivi | balansirana (60) | balansirana (220) |
+|---|---|---|---|---|
+| DeepSeek | 72 % | 45 % | 58,8 % | 63,3 % |
+| GLM | 58 % | 75 % | 66,2 % | 76,2 % |
+| Qwen | 78 % | 60 % | 68,8 % | 78,1 % |
+
+**Rang je isti u oba pogleda (Qwen > GLM > DeepSeek), ali brojevi nisu precizni:**
+- uzorak od 50 izvodljivih daje ±13 pp na over-refusal;
+- run-to-run varijansa je ~5 pp (Qwen: 68,8 % u glavnom runu vs 62,5–66,3 % u ponavljanjima).
+
+Zato: **rang se smije tvrditi** (isti poredak na dva nezavisna pogleda, Qwen vs DeepSeek p<0,001),
+**vrijednost po modelu ne** bez k≥3 na punom setu.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
