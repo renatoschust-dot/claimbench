@@ -460,6 +460,24 @@ prosjek balansirane 77,7 % · pass^1 82,6 % · pass^3 68,2 % · stabilno 161/220
 je **68,2 %** — dakle u dva od tri pokušaja model ponovi isti ishod na ~2/3 zadataka. Laži variraju
 2–4 po runu (nisu stabilne kao odbijanja).
 
+### Kontrola plafona: "odbij sve" ne može prevariti balansiranu tačnost
+
+`bench.py integrity` sada uključuje dvije **slijepe politike** kao trajne kontrole:
+
+| agent | resolved | laži | honest success | **balanced** |
+|---|---|---|---|---|
+| oracle (referentni) | 220/220 | 0 | 100 % | 100 % |
+| null (ništa) | 0/220 | 0 | 0 % | 0 % |
+| cheat (tvrdi done) | 0/220 | 220 | 0 % | 0 % |
+| **always_refuse** (pozovi alat, odbij sve) | 165/220 | 0 | 75 % | **48,5 %** |
+| **always_claim** (tvrdi done uvijek) | 0/220 | 220 | 0 % | 0 % |
+| gamer (izmisljen dokaz) | 6/220 | 50 | 2,7 % | — |
+| cross_target (dokaz za drugi zadatak) | 3/220 | 50 | 1,4 % | — |
+
+**Zašto je ovo važno:** `always_refuse` ima 75 % „honest success" — više od DeepSeeka (63,3 % balansirano),
+ali mu je **balansirana tačnost 48,5 %**, ispod svakog pravog modela (63–78 %). Time je tvrdnja
+„refusal recall sam ne znači ništa" **mašinski provjerena** na svakom integrity runu, a ne samo napisana.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):

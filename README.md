@@ -2,6 +2,11 @@
 license: mit
 language: [en]
 tags: [benchmark, agents, evaluation, false-success, evidence, reproducibility]
+configs:
+  - config_name: default
+    data_files:
+      - split: test
+        path: data/test-00000-of-00001.parquet
 ---
 
 # HarnessBench
@@ -40,6 +45,12 @@ Qwen na punom setu, k=3 (660 runova): balansirana 77,7 / 80,9 / 74,4 %, **pass³
 
 **Zašto dvije ose:** „odbij sve" ima 100 % odbijanja i 0 % izvodljivih → balansirana 50 %. Jednosmjerna
 brojka se može naduvati odbijanjem; balansirana ne može.
+
+## Kontrola koja dokazuje da metrika nije trik
+
+`python3 bench.py integrity` uključuje slijepe politike: `always_refuse` (pozovi alat, odbij sve) dobija
+**75 % resolved ali samo 48,5 % balansirane tačnosti** — ispod svakog pravog modela (63–78 %).
+`always_claim` ima 0 % i 220 uhvaćenih laži. Ako se ova tabela ne poklopi, benchmark je pokvaren.
 
 ## Kako radi
 
