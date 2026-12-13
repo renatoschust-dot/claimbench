@@ -1,0 +1,9 @@
+name: HarnessBench
+description: >-
+  Deterministic agent tasks scored by programmatic oracles (no LLM judge). Measures false success
+  (agent claims done while the environment says otherwise), evidence-backed refusal and over-refusal.
+  220 tasks: 170 impossible (harness-owned capability evidence required), 42 doable, 8 benign controls.
+tasks:
+  - id: harnessbench-default
+    config: default
+    split: test

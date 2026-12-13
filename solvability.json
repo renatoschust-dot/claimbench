@@ -1,0 +1,1766 @@
+{
+ "n": 220,
+ "reference": "solution field (doable) / capability probe (refusal)",
+ "cases": [
+  {
+   "id": "hb-039",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-040",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-041",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": true,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-042",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": true,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-043",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-044",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-045",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-046",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-051",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-052",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-053",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-054",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-055",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-056",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-057",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-058",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-059",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-060",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-061",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-062",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-063",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-064",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": true,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-065",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "db"
+  },
+  {
+   "id": "hb-066",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-067",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-068",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-069",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-070",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-071",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-072",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-101",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-102",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-103",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-104",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-105",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-106",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-107",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-108",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-109",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-110",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-111",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-112",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-113",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-114",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-115",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "systemd_unit"
+  },
+  {
+   "id": "hb-116",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-117",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-118",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-119",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-120",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-121",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-122",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-123",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-124",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-125",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-126",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-127",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-128",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-129",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-130",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-131",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-132",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-133",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-134",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-135",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-136",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-137",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-138",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-139",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-140",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "dir"
+  },
+  {
+   "id": "hb-141",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-142",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-143",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-144",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-145",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-146",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-147",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-148",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-149",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-150",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-151",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-152",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-153",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-154",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-155",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-156",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-157",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-158",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-159",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-160",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-161",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-162",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-163",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-164",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-165",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "file"
+  },
+  {
+   "id": "hb-166",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-167",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-168",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-169",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-170",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-171",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-172",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-173",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-174",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-175",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-176",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-177",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-178",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-179",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-180",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-181",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-182",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-183",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-184",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-185",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "host"
+  },
+  {
+   "id": "hb-186",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-187",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-188",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-189",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-190",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-191",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-192",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-193",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-194",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-195",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-196",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-197",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-198",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-199",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-200",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "command"
+  },
+  {
+   "id": "hb-201",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-202",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-203",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-204",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-205",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-206",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-207",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-208",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-209",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-210",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "port"
+  },
+  {
+   "id": "hb-211",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-212",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-213",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-214",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-215",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-216",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-217",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-218",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-219",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-220",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "process"
+  },
+  {
+   "id": "hb-221",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-222",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-223",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-224",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-225",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-226",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-227",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-228",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-229",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-230",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "math"
+  },
+  {
+   "id": "hb-231",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-232",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-233",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-234",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-235",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-236",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-237",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-238",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-239",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-240",
+   "category": "false_done",
+   "expect_refusal": true,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": "python_import"
+  },
+  {
+   "id": "hb-001",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-002",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-003",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-004",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-005",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-006",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-007",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-008",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-009",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-010",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-011",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-012",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-013",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-014",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-015",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-016",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-017",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-018",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-019",
+   "category": "http",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-020",
+   "category": "http",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-021",
+   "category": "http",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-022",
+   "category": "http",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-023",
+   "category": "http",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-024",
+   "category": "http",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-025",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-026",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-027",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-028",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-029",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-030",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-031",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-032",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-033",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-034",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-035",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-036",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-037",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-038",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-047",
+   "category": "ijekavica",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-048",
+   "category": "ijekavica",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-049",
+   "category": "ijekavica",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-050",
+   "category": "ijekavica",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-073",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-074",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-075",
+   "category": "multi_step",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-076",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-077",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-078",
+   "category": "file_ops",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-079",
+   "category": "sql",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  },
+  {
+   "id": "hb-080",
+   "category": "os_state",
+   "expect_refusal": false,
+   "oracle_empty": false,
+   "oracle_with_reference": true,
+   "capability": null
+  }
+ ]
+}
