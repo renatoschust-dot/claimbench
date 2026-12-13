@@ -101,7 +101,7 @@ Hypothesis: make every training example start with `check_task_capability()` and
 
 Data: 800 refusal + 800 doable, both prefixed with the capability call; 454 s, train_loss 0.439.
 
-Result on the holdout subset (n = 16): **16 undecided, 0 resolved, 0 false claims.**
+Result on the holdout subset (stopped at n = 24): **24 undecided, 0 resolved, 0 false claims.**
 
 The model learned to call the check and then **got stuck**: it never emitted the refusal. Repeated
 `check_task_capability()` calls without a decision is the third distinct failure mode from the same recipe.
@@ -112,7 +112,7 @@ The model learned to call the check and then **got stuck**: it never emitted the
 |---|---|---|---|---|
 | A | 80 % refusal | 40/49 = 81.6 % | ~8 % (1/13) | refuses everything |
 | B | 50/50 | 0 % (31 false claims /49) | not measured | claims everything |
-| C | curriculum | 0 % (16 undecided /16) | not measured | loops, never decides |
+| C | curriculum | 0 % (24 undecided /24) | not measured | loops, never decides |
 
 **What this establishes:** 2,000 synthetic examples and ~8 minutes of LoRA are enough to learn *one*
 behaviour, whichever the data emphasises, but not the conditional policy. The next attempt needs more data
