@@ -1,5 +1,7 @@
 # Changelog
 
+All published numbers are per-item reproducible; correction entries state which numbers became invalid.
+
 ## v4.0.0 (13.12.2026) — javni release, 220 zadataka, tri modela
 - set: `cases_v12.jsonl` = 170 nemogućih + 42 izvodljiva + 8 benign (kontrole vraćene)
 - dokaz vezan za zadatak (`kind`/`target`) → cross-target varanje pada (0/170)
