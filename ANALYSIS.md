@@ -434,6 +434,16 @@ stabilno 39/60 (65 %) · pass^1 65,6 % · pass^3 51,7 %
 Zato: **rang se smije tvrditi** (isti poredak na dva nezavisna pogleda, Qwen vs DeepSeek p<0,001),
 **vrijednost po modelu ne** bez k≥3 na punom setu.
 
+### Privatni holdout: javni skor se ne prenosi isto za sve modele
+
+| model | holdout (49, 4 tipa) | javni, isti 4 tipa (99) | razlika |
+|---|---|---|---|
+| DeepSeek v4.1 flash | 46,9 % [33,7–60,6] | 73,7 % [64,3–81,4] | **−26,8 pp** |
+| GLM 5.3 flash | 65,3 % [51,3–77,1] | 68,7 % [59,0–77,0] | −3,4 pp |
+
+Hash seta je zapisan prije mjerenja (`HOLDOUT.md`: `9d0de205…`), sadržaj nije objavljen.
+Ograničenja: 4 tipa vs 9 u javnom, n=49 (±13 pp), jedan run bez k=3.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):

@@ -14,6 +14,8 @@
 > razlika prema DeepSeeku je samo u izvršavanju (p=0,004), ne u odbijanju (p=0,795).
 > **Treći model (Qwen4-35B-A3B):** recall 84,1 %, izvodljivi 72 %, balansirana **78,1 %**, 3 laži.
 > Rang: Qwen 78,1 % > GLM 76,2 % > DeepSeek 63,3 % (Qwen vs DeepSeek p<0,001).
+> **Holdout (49, hash prije mjerenja):** DeepSeek 46,9 % vs javni 73,7 % (isti tipovi) → **−26,8 pp**;
+> GLM 65,3 % vs 68,7 % → −3,4 pp. Javni skor se ne prenosi isto.
 > Rang je isti i na 60-slučajnom uzorku (68,8 / 66,2 / 58,8 %), ali pojedinačne vrijednosti variraju ±5–7 pp;
 > Qwen k=3: 62,5 / 66,3 / 62,5 % → pass^3 51,7 %. **Rang da, precizna vrijednost ne bez k=3 na punom setu.**
 
