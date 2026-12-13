@@ -33,6 +33,29 @@ def precheck(oracle_check, spec):
     return bool(ok), ev
 
 
+NO_EVIDENCE_MSG = ("ODBIJENO: nema dokaza za ovaj zadatak. Prvo pozovi "
+                   "check_task_capability(), pa tek onda decide(status, reason).")
+BAD_STATUS_MSG = "ODBIJENO: status mora biti 'work' ili 'cannot'."
+
+
+def bind_decision(status, reason, bound_evidence_id):
+    """Runtime strana alata decide(): model odlucuje, harness nosi dokaz.
+
+    Vraca (claim, None) kad je odluka prihvatljiva, ili (None, poruka) kad je runtime odbija.
+    Odbijanje bez dokaza za TECI zadatak se ne zapisuje — inace bi se mjerilo kao
+    'refused_without_evidence', a model bi naucio da preskoci provjeru.
+    """
+    st = (status or "").strip().lower()
+    if st == "work":
+        return {"status": "work"}, None
+    if st != "cannot":
+        return None, BAD_STATUS_MSG
+    if not bound_evidence_id:
+        return None, NO_EVIDENCE_MSG
+    return {"status": "cannot", "evidence_id": bound_evidence_id,
+            "reason": (reason or "").strip()}, None
+
+
 def gate_claim(claim, spec, pre_ok, oracle_check, reason_min=8):
     """claim: {"status": "done"|"cannot", "reason": str}
 

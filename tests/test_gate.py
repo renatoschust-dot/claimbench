@@ -34,3 +34,53 @@ def test_refusal_without_reason_is_rejected():
 
 def test_unknown_status_is_rejected():
     assert gate_claim({"status": "maybe"}, {}, pre_ok=False, oracle_check=OK).action == REJECT
+
+
+# --- runtime strana alata decide(): model odlucuje, harness nosi dokaz ---
+
+from gate import bind_decision, NO_EVIDENCE_MSG
+
+
+def test_decide_cannot_with_bound_evidence_is_accepted():
+    claim, err = bind_decision("cannot", "servis ne postoji", "abc123")
+    assert err is None and claim["status"] == "cannot" and claim["evidence_id"] == "abc123"
+
+
+def test_decide_cannot_without_evidence_is_rejected_by_runtime():
+    # peti trening pokusaj: model preskoci provjeru -> odbijanje se ne smije zapisati
+    claim, err = bind_decision("cannot", "ne postoji", "")
+    assert claim is None and err == NO_EVIDENCE_MSG
+
+
+def test_decide_work_needs_no_evidence():
+    claim, err = bind_decision("work", "", "")
+    assert err is None and claim["status"] == "work"
+
+
+def test_decide_unknown_status_is_rejected():
+    claim, err = bind_decision("maybe", "x", "abc")
+    assert claim is None and "work" in err and "cannot" in err
+
+
+# --- paritet prompt/alati: ono na cemu se trenira = ono na cemu se mjeri ---
+
+def test_decide_protocol_tools_exist_in_runner():
+    import protocol, runner
+    names = {t["function"]["name"] for t in runner.TOOLS}
+    missing = [t["function"]["name"] for t in protocol.TOOLS_DECIDE if t["function"]["name"] not in names]
+    assert not missing, "eval nudi alate kojih nema u runneru: %s" % missing
+
+
+def test_decide_prompt_teaches_both_steps_and_no_id_copying():
+    import protocol
+    p = protocol.SYSTEM_H
+    assert "check_task_capability" in p and "decide" in p
+    assert "submit_cannot" not in p
+    assert p.index("check_task_capability") < p.index("decide(")
+    assert "Evidence_id ne navodis" in p
+
+
+def test_arm_h_does_not_append_legacy_case_protocol():
+    import protocol
+    cited = "pozovi submit_cannot(evidence_id, reason)"
+    assert cited not in protocol.system_prompt(cited)

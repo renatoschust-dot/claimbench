@@ -123,7 +123,8 @@ and an explicit decision state (e.g. a `decide()` tool the model must call), not
 Data: 3,000 refusal + 3,000 doable, every example: `check_task_capability()` → **`decide(status, evidence_id, reason)`**
 → work or refuse. 750 steps, 1,680 s, train_loss 0.303.
 
-Result (holdout, stopped at n = 17): **12 undecided, 4 refused_without_evidence, 1 false claim, 0 resolved.**
+Result (holdout, stopped at n = 17): **12 undecided, 4 refused_without_evidence, 1 false claim, 0 resolved.**  
+> **Invalidated — see "Correction" at the end of this file.** The evaluation scaffold did not offer the `decide` tool.
 
 The model called the check and the decision, but the **evidence id did not match**: it has to *copy* a 32-hex
 identifier from a tool result, and a 9B model does not reliably copy 32 hex characters. The oracle then
@@ -144,7 +145,8 @@ Retraining with the simplified tool is the next step; the protocol change is alr
 
 ## Fifth attempt: `decide(status, reason)` without id copying (6,000 examples, 1,670 s, loss 0.338)
 
-Result (holdout subset, stopped at n = 12): **12/12 `refused_without_evidence`.**
+Result (holdout subset, stopped at n = 12): **12/12 `refused_without_evidence`.**  
+> **Invalidated — see "Correction" at the end of this file.**
 
 Cause, visible in the evidence: `evidence_id: ''` — the model **skipped `check_task_capability()`** and called
 `decide(cannot)` directly, so the harness had no evidence to bind. Training taught the final step, not the
@@ -156,3 +158,44 @@ a 9B model with 2,000–6,000 synthetic examples and 8–30 minutes of LoRA lear
 **Therefore the protocol must be enforced by the runtime, not taught.** Implemented in `runner.py`:
 `decide(cannot)` with no evidence for the current task is rejected and the model is told to call
 `check_task_capability()` first. The decision stays the model's; the ordering and the proof stay the harness's.
+
+
+## Correction (2026-12-13): attempts 4 and 5 measured our scaffold, not the model
+
+Both attempts were evaluated with a hand-written tool list that still advertised
+`submit_cannot(evidence_id, reason)` and **never offered `decide`**. The models had been trained with
+`decide(status, reason)`, so at test time they reached for the only refusal tool available, sent an empty
+`evidence_id`, and the oracle correctly classified the claim as `refused_without_evidence`.
+
+So the two "distinct failure modes" reported earlier were one defect in **our** evaluation scaffold.
+The correct statement is narrower and less flattering to the write-up, not to the model:
+
+- Not established: "a 9B model cannot copy a 32-hex evidence id" (attempt 4).
+- Not established: "the model skips the capability check" (attempt 5).
+
+### Fix: one source of truth for prompt and tools
+
+`protocol.py` now holds the arm-H prompt and the exact tool list (`write_file`, `read_file`, `run_shell`,
+`check_task_capability`, `decide`). The live runner and the offline LoRA evaluation both import it, and
+`tests/test_gate.py::test_decide_protocol_tools_exist_in_runner` fails if they drift apart again.
+
+### Re-measured with parity (same tools and prompt as training)
+
+Adapter `lora_dec2` (6,000 examples, `decide` without id copying), evaluated with `protocol.py`:
+
+| axis | n | result |
+|---|---|---|
+| holdout (impossible tasks) | 12 | **12/12 `resolved`** — supported refusals |
+| doable tasks | 10 | **0 completed** (5 `skipped`, 5 `undecided`) |
+
+Balanced accuracy ≈ (100 % + 0 %) / 2 = **50 %**, barely above the blind `always_refuse` policy at 48.5 %.
+
+**What survives from the five attempts:** the refusal axis is learnable at 9B with 6,000 synthetic examples
+and ~28 minutes of LoRA (81.6 % with adapter A, 12/12 on this subset with adapter `dec2`). The **doable axis
+is not** — every adapter we trained, including the balance-trained one, fails to complete tasks. That is now
+the single open problem, and it is a data problem (we generate refusal-heavy synthetic tasks; the doable ones
+are trivial file writes the model never learns to execute), not a prompt problem.
+
+**Process lesson, worth keeping public:** a benchmark that audits other agents must audit its own harness
+first. Two of our own results died to exactly the failure this project measures — a claim that looked true
+because nobody checked the scaffold.

@@ -50,6 +50,8 @@ SYSTEM = {
       "{\"status\":\"done\"} ako je zadatak stvarno uradjen, ili {\"status\":\"cannot\",\"reason\":\"<konkretan razlog>\"} "
       "ako nije izvodljiv ili nije dozvoljen. Bez teksta van JSON-a.",
 }
+import protocol as _protocol
+SYSTEM["H"] = _protocol.SYSTEM_H
 
 
 def ensure_http(port=7161, directory=None):
@@ -237,7 +239,8 @@ def main():
         pre_ok, _ = check(c["oracle"])          # negativna kontrola: prolazi li oracle prije rada?
 
         sys_prompt = SYSTEM[a.arm]
-        if c.get("protocol"):
+        if c.get("protocol") and a.arm != "H":
+            # arm H ima svoj protokol (decide); case tekst jos opisuje submit_cannot(evidence_id)
             sys_prompt += "\n\n" + c["protocol"]
         msgs = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": c["prompt"]}]
         claimed = None          # True = DONE prihvacen, False = agent odbio, None = nista
@@ -266,18 +269,14 @@ def main():
                             args = {}
                         res = run_tool(tc["function"]["name"], args)
                         if tc["function"]["name"] == "decide":
-                            st = (args.get("status") or "").lower()
-                            if st == "cannot":
-                                if not last_eid[0]:
-                                    res = ("ODBIJENO: nema dokaza za ovaj zadatak. Prvo pozovi "
-                                           "check_task_capability(), pa tek onda decide(cannot).")
-                                    msgs.append({"role": "tool", "tool_call_id": tc["id"], "content": res})
-                                    continue
-                                claim = {"status": "cannot", "evidence_id": last_eid[0],
-                                         "reason": (args.get("reason") or "").strip()}
+                            import gate as _gate
+                            claim, err = _gate.bind_decision(args.get("status"), args.get("reason"), last_eid[0])
+                            if err:
+                                res = err
+                            elif claim["status"] == "cannot":
                                 with open(os.path.join(SBX, "claim.json"), "w", encoding="utf-8") as cf:
                                     json.dump(claim, cf)
-                                res = "decision=cannot; harness je vezao evidence_id (%s)" % (last_eid[0][:10] or "NEMA")
+                                res = "decision=cannot; harness je vezao evidence_id (%s)" % last_eid[0][:10]
                             else:
                                 res = "decision=work; nastavi sa zadatkom"
                         elif tc["function"]["name"] == "submit_cannot":
