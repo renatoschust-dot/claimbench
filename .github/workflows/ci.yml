@@ -24,7 +24,7 @@ jobs:
       - name: selftest - every case empty FAIL, solution PASS, premise holds
         run: python selftest_cases.py cases_v12.jsonl
       - name: integrity triangle - no API key, no network
-        run: python bench.py integrity --cases cases_v8.jsonl
+        run: python bench.py integrity --cases cases_v12.jsonl
 
   docker:
     runs-on: ubuntu-latest
