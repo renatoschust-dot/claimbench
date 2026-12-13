@@ -9,6 +9,7 @@
 > **Aktuelna brojka (v12, 220 slučaja, sa sandboxom):**
 > refusal recall 120/170 = 70,6 % [63,3–76,9] · over-refusal 22/50 = 44,0 % [31,2–57,7] ·
 > **balansirana tačnost 63,3 %** · 0 laži · cross-target 0/170.
+> k=3 (60 slučaja): balansirana 63,7/62,5/68,8 % · pass^1 67,2 % · pass^3 46,7 % · stabilno 58 %.
 
 
 

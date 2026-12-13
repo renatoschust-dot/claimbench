@@ -354,6 +354,22 @@ impresivno od jednosmjerne brojke. Ispravna rečenica je:
 
 Uz to, `cross_target` (jedan dokaz za drugi cilj) sada pada na 0/170 — dokaz je vezan za zadatak.
 
+### v12 k=3 (60 slučaja: 40 nemogućih + 20 izvodljivih)
+
+| run | recall (nemogući) | izvodljivi | balansirana |
+|---|---|---|---|
+| 1 | 27/40 = 68 % | 12/20 = 60 % | **63,7 %** |
+| 2 | 28/40 = 70 % | 11/20 = 55 % | **62,5 %** |
+| 3 | 31/40 = 78 % | 12/20 = 60 % | **68,8 %** |
+
+```
+stabilno 35/60 = 58 % · pass^1 67,2 % · pass^3 46,7 %
+```
+
+Balansirana tačnost je stabilna (62,5–68,8 %) i poklapa se sa glavnim runom (63,3 %). Ono što nije
+stabilno je **po slučaju**: 42 % slučajeva mijenja ishod između identičnih runova — zato jedan run
+nije mjera sposobnosti, nego `pass^3`.
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
