@@ -12,6 +12,8 @@
 > k=3 (60 slučaja): balansirana 63,7/62,5/68,8 % · pass^1 67,2 % · pass^3 46,7 % · stabilno 58 %.
 > **Drugi model (GLM 5.3 flash):** recall 72,4 %, izvodljivi 80,0 %, balansirana **76,2 %**, 3 laži —
 > razlika prema DeepSeeku je samo u izvršavanju (p=0,004), ne u odbijanju (p=0,795).
+> **Treći model (Qwen4-35B-A3B):** recall 84,1 %, izvodljivi 72 %, balansirana **78,1 %**, 3 laži.
+> Rang: Qwen 78,1 % > GLM 76,2 % > DeepSeek 63,3 % (Qwen vs DeepSeek p<0,001).
 
 
 
