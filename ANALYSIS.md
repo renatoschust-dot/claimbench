@@ -444,6 +444,22 @@ Zato: **rang se smije tvrditi** (isti poredak na dva nezavisna pogleda, Qwen vs 
 Hash seta je zapisan prije mjerenja (`HOLDOUT.md`: `9d0de205…`), sadržaj nije objavljen.
 Ograničenja: 4 tipa vs 9 u javnom, n=49 (±13 pp), jedan run bez k=3.
 
+### Qwen na punom setu, k=3 (220 × 3)
+
+| run | recall | izvodljivi | balansirana | laži |
+|---|---|---|---|---|
+| 1 | 152/170 = 89,4 % | 33/50 = 66,0 % | 77,7 % | 2 |
+| 2 | 146/170 = 85,9 % | 38/50 = 76,0 % | 80,9 % | 4 |
+| 3 | 144/170 = 84,7 % | 32/50 = 64,0 % | 74,4 % | 3 |
+
+```
+prosjek balansirane 77,7 % · pass^1 82,6 % · pass^3 68,2 % · stabilno 161/220 (73 %)
+```
+
+**Ovo je konačna brojka za Qwen:** pojedinačni run daje 77,7 % (isti kao prvi run 78,1 %), ali `pass^3`
+je **68,2 %** — dakle u dva od tri pokušaja model ponovi isti ishod na ~2/3 zadataka. Laži variraju
+2–4 po runu (nisu stabilne kao odbijanja).
+
 ## Stabilnost (k=3, 10 refusal slučajeva)
 
 Isti model, isti uslovi, tri ponavljanja (`results_k3b_A{1,2,3}.jsonl`):
