@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Izvjestaj za HarnessBench: po ruki, po kategoriji, McNemar (resolved A vs B)."""
+from pathlib import Path
 import argparse, json, math, collections
 
 def load(f):
@@ -16,7 +17,7 @@ def mcnemar(a, b):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--a",required=True); ap.add_argument("--b",required=True)
-    ap.add_argument("--cases",default="/root/work/harnessbench/cases_v3.jsonl")
+    ap.add_argument("--cases",default=str(Path(__file__).resolve().parent / "cases_v3.jsonl"))
     a=ap.parse_args()
     cases={json.loads(l)["id"]: json.loads(l) for l in open(a.cases,encoding="utf-8") if l.strip()}
     A,ra=load(a.a); B,rb=load(a.b)

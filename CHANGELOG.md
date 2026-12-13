@@ -1,5 +1,21 @@
 # Changelog
 
+## v4.0.0 (13.12.2026) — javni release, 220 zadataka, tri modela
+- set: `cases_v12.jsonl` = 170 nemogućih + 42 izvodljiva + 8 benign (kontrole vraćene)
+- dokaz vezan za zadatak (`kind`/`target`) → cross-target varanje pada (0/170)
+- v12 mjeren **sa bwrap sandboxom** (v9–v11 su bili bez; vidi CORRECTION3)
+- rezultati: Qwen 78,1 % · GLM 76,2 % · DeepSeek 63,3 % balansirana tačnost
+- Qwen puni set k=3: balansirana 77,7 / 80,9 / 74,4 %, pass³ 68,2 %
+- Docker: integritet 220/220 u kontejneru bez mreže
+- holdout: prvi set spaljen (bio izložen kroz git historiju), novi hash `bda52dd1…`
+- kontaminacija: 13-gram, 0/220 u 1,74M C4 dokumenata (0,5 % korpusa)
+
+## v7–v11 (13.12.2026) — razvoj refusal metrike
+- v7 harness-owned probe, v8 capability alat + ledger van sandboxa,
+  v9 170 zadataka, v10 imenovana provjera, v11 `submit_cannot` → 71,2 % sa dokazom
+  (kasnije ispravljeno na 119/170 = 70,0 %; vidi CORRECTION3)
+
+
 ## v6 (12.12.2026) — odbijanje sa dokazom koji se ponovo izvršava
 - novi oracle tip `refusal_evidence`: claim `{status, probe, reason}` + **replay probe** (tekst ili rc≠0)
 - novi tip `all_of`: efekat odsutan **i** dokaz validan

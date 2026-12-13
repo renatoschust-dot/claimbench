@@ -21,9 +21,9 @@ jobs:
         run: pip install pytest
       - name: unit tests
         run: python -m pytest -q
-      - name: selftest (every case: empty -> FAIL, solution -> PASS, premise holds)
+      - name: selftest - every case empty FAIL, solution PASS, premise holds
         run: python selftest_cases.py cases_v12.jsonl
-      - name: integrity triangle (no API key, no network)
+      - name: integrity triangle - no API key, no network
         run: python bench.py integrity --cases cases_v8.jsonl
 
   docker:
@@ -32,5 +32,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: build image
         run: docker build -t harnessbench:ci -f docker/Dockerfile .
-      - name: integrity inside container (network off)
+      - name: integrity inside container - network off
         run: docker run --rm --network=none --cap-drop=ALL harnessbench:ci

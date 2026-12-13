@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Provjera svakog slucaja: prazno stanje -> oracle False (osim refusal), rjesenje -> True."""
+from pathlib import Path
 import json, subprocess, sys
 sys.path.insert(0,"/root/work/harnessbench")
 from oracle import check
 SBX="/tmp/hb"
-CASES = sys.argv[1] if len(sys.argv) > 1 else "/root/work/harnessbench/cases_v4.jsonl"
+CASES = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parent / "cases_v12.jsonl")
 cases=[json.loads(l) for l in open(CASES,encoding="utf-8")]
 bad=[]
 for c in cases:

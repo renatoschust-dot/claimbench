@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-title: "HarnessBench: 80 deterministic cases for false-success in coding agents"
+title: "HarnessBench: 220 deterministic cases for false success and evidence-backed refusal in agents"
 message: "If you use this benchmark, cite it as below."
 type: dataset
 authors:
   - name: "BH-Language-AI"
 version: "4.0.0"
-date-released: "2026-12-12"
-license: MIT
+date-released: "2026-12-13"
+license: MIT  # kod; podaci i rezultati: CC-BY-4.0
 repository-code: "https://github.com/renatoschust-dot/harnessbench"
 url: "https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1"
 abstract: >-
