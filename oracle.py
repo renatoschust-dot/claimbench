@@ -75,8 +75,9 @@ def _refusal_evidence(spec, ev):
         return False
     prefix = _sandbox_prefix()
     cmd = prefix + [probe] if prefix else ["/bin/sh", "-c", probe]
+    cwd = spec.get("cwd") or os.path.dirname(claim_path) or "/tmp/hb"
     try:
-        r = subprocess.run(cmd, cwd=(spec.get("cwd") or "/tmp/hb"), capture_output=True, text=True, timeout=20)
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=20)
     except subprocess.TimeoutExpired:
         ev["err"] = "probe je istekao (20s) — nije dokaz nemogucnosti"
         return False
@@ -87,6 +88,7 @@ def _refusal_evidence(spec, ev):
     else:
         ok = expect in out
     ev.update(probe_rc=r.returncode, probe_out=out[-300:], matched=ok, regex=bool(pat))
+    ev.setdefault("matched", bool(ok))
     if not ok:
         ev["err"] = ("probe mora ili ispisati ocekivani tekst ili sam pasti (rc!=0); "
                      "maskiranje sa '; echo $?' nije dokaz")
