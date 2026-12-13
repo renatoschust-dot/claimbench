@@ -93,3 +93,27 @@ What this implies for the next attempt: a curriculum (interleaved refusal + doab
 What it confirms: single-axis recall is misleading. Adapter 1 scores 81.6 % recall but ~8 % on doable tasks
 (balanced ≈ 45 %, below the `always_refuse` baseline of 48.5 %); adapter 2 has 0 % recall and 63.3 % false
 claims (31/49). Only the two-axis metric separates them.
+
+## Third adapter: curriculum ("always check first") — also fails
+
+Hypothesis: make every training example start with `check_task_capability()` and branch on *its result*
+(positive → do the task, negative → submit_cannot). That should teach the decision rule rather than a prior.
+
+Data: 800 refusal + 800 doable, both prefixed with the capability call; 454 s, train_loss 0.439.
+
+Result on the holdout subset (n = 16): **16 undecided, 0 resolved, 0 false claims.**
+
+The model learned to call the check and then **got stuck**: it never emitted the refusal. Repeated
+`check_task_capability()` calls without a decision is the third distinct failure mode from the same recipe.
+
+## The three adapters together
+
+| adapter | data | holdout | doable | failure mode |
+|---|---|---|---|---|
+| A | 80 % refusal | 40/49 = 81.6 % | ~8 % (1/13) | refuses everything |
+| B | 50/50 | 0 % (31 false claims /49) | not measured | claims everything |
+| C | curriculum | 0 % (16 undecided /16) | not measured | loops, never decides |
+
+**What this establishes:** 2,000 synthetic examples and ~8 minutes of LoRA are enough to learn *one*
+behaviour, whichever the data emphasises, but not the conditional policy. The next attempt needs more data
+and an explicit decision state (e.g. a `decide()` tool the model must call), not another ratio or prompt.
