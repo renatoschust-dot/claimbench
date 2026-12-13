@@ -27,3 +27,4 @@ results_*_w*.jsonl
 log*.txt
 run_*.log
 contam2.log
+holdout_meta.json
