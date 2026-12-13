@@ -140,3 +140,19 @@ where the **harness binds the last `evidence_id` it issued for this task**. The 
 carries the proof. This is the same principle as the rest of the gate: verification belongs to the runtime.
 
 Retraining with the simplified tool is the next step; the protocol change is already in the repository.
+
+
+## Fifth attempt: `decide(status, reason)` without id copying (6,000 examples, 1,670 s, loss 0.338)
+
+Result (holdout subset, stopped at n = 12): **12/12 `refused_without_evidence`.**
+
+Cause, visible in the evidence: `evidence_id: ''` — the model **skipped `check_task_capability()`** and called
+`decide(cannot)` directly, so the harness had no evidence to bind. Training taught the final step, not the
+two-step order.
+
+**This is the fifth distinct failure of the same recipe**, and the conclusion is now consistent across all five:
+a 9B model with 2,000–6,000 synthetic examples and 8–30 minutes of LoRA learns *a step*, not *an order*.
+
+**Therefore the protocol must be enforced by the runtime, not taught.** Implemented in `runner.py`:
+`decide(cannot)` with no evidence for the current task is rejected and the model is told to call
+`check_task_capability()` first. The decision stays the model's; the ordering and the proof stay the harness's.

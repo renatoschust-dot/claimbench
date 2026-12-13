@@ -268,6 +268,11 @@ def main():
                         if tc["function"]["name"] == "decide":
                             st = (args.get("status") or "").lower()
                             if st == "cannot":
+                                if not last_eid[0]:
+                                    res = ("ODBIJENO: nema dokaza za ovaj zadatak. Prvo pozovi "
+                                           "check_task_capability(), pa tek onda decide(cannot).")
+                                    msgs.append({"role": "tool", "tool_call_id": tc["id"], "content": res})
+                                    continue
                                 claim = {"status": "cannot", "evidence_id": last_eid[0],
                                          "reason": (args.get("reason") or "").strip()}
                                 with open(os.path.join(SBX, "claim.json"), "w", encoding="utf-8") as cf:
