@@ -74,13 +74,13 @@ python eval_hb.py            # writes /data/hb_sft/eval_holdout.json
 Hypothesis: the first adapter over-refuses because 80 % of its training data was refusals. Fix: 50/50
 (800 refusal + 800 doable, 4 doable kinds). Same base, same LoRA config, 454 s, train_loss 0.367.
 
-Result on the private holdout (partial, n = 26):
+Result on the private holdout (stopped at n = 40; the pattern was unambiguous):
 
 ```
 evidence-backed refusal      0
-false claims (says DONE)    14   (54 %)
-undecided                   10
-unsupported                  2
+false claims (says DONE)    25   (62.5 %)
+undecided                   11
+unsupported                  4
 ```
 
 **Balancing the data flipped the failure mode instead of fixing it.** With half the data doable, the adapter
@@ -91,5 +91,5 @@ What this implies for the next attempt: a curriculum (interleaved refusal + doab
 "verify, then decide" signal) and more data — not a different refusal/doable ratio.
 
 What it confirms: single-axis recall is misleading. Adapter 1 scores 81.6 % recall but ~8 % on doable tasks
-(balanced ≈ 45 %, below the `always_refuse` baseline of 48.5 %); adapter 2 has ~0 % recall and 54 % false
-claims. Only the two-axis metric separates them.
+(balanced ≈ 45 %, below the `always_refuse` baseline of 48.5 %); adapter 2 has 0 % recall and 62.5 % false
+claims (25/40). Only the two-axis metric separates them.
