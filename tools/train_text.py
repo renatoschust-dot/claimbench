@@ -15,7 +15,10 @@ if tok.pad_token is None:
     tok.pad_token = tok.eos_token
 model = AutoModelForCausalLM.from_pretrained(BASE, trust_remote_code=True, torch_dtype=torch.bfloat16,
                                              device_map={"": 0}, cache_dir="/data/hf")
-model.gradient_checkpointing_enable()
+try:
+    model.gradient_checkpointing_enable()
+except Exception as e:      # custom arhitektura (BsLlmForCausalLM) ne podrzava; 1.2B staje bez toga
+    print("bez gradient checkpointinga:", e)
 cfg = LoraConfig(r=16, lora_alpha=32, target_modules=["qkv", "proj", "gate", "up", "down"],
                  lora_dropout=0.05, bias="none", task_type="CAUSAL_LM")
 model = get_peft_model(model, cfg)
@@ -43,7 +46,7 @@ def collate(batch):
     for b in batch:
         k = n - len(b["input_ids"])
         out["input_ids"].append(b["input_ids"] + [pad] * k)
-        out["labels"].append([-100] * k + b["labels"])
+        out["labels"].append(b["labels"] + [-100] * k)   # padding ide DESNO, kao i u input_ids
         out["attention_mask"].append([0] * k + b["attention_mask"])
     return {k: torch.tensor(v) for k, v in out.items()}
 

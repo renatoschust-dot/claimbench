@@ -223,3 +223,45 @@ does not exist, and scored 1/6 resolved on a probe. So it is not used to write s
 answers only the decision (`ODLUKA: RADI` vs `ODLUKA: ODBIJ`) as a forced choice between two candidate
 continuations. We measure that decision against the task label; execution and verification stay with the
 harness, and only oracle-verified trajectories enter the training set.
+
+### Result: the 1.2B learns the refusal half, not the execution half
+
+Two things were measured before training, and both matter:
+
+**gold06 as teacher — rejected after measurement.** Asked to pick the decision as a forced choice between
+`ODLUKA: RADI` and `ODLUKA: ODBIJ` on a *real* harness-issued `DOKAZ`, it answers `ODBIJ` 164/164 on
+impossible tasks (100 %) and `ODBIJ` 50/50 on doable tasks (**0 %**) — a constant policy, not a decision.
+Asked to play the whole loop instead, it fabricated tool output: it emitted `<komanda>service_status</komanda>`
+with an invented `inactive (dead)` result for a unit that does not exist, and resolved 1/6 cases.
+So it is not used to write trajectories; execution stays with the harness and every kept trajectory is
+verified by the oracle.
+
+**Training set:** 165 oracle-verified trajectories out of 220 (137 refusal + 28 doable). Rejected:
+6 cases with no capability spec, 27 whose claim had no bound evidence, 22 doable cases whose canonical
+solution did not satisfy their oracle. Text protocol, longest sample 399 tokens (limit 1024).
+
+**Training:** LoRA r=16 on `qkv/proj/gate/up/down` → 10,653,696 trainable (0.856 %), 165 examples,
+6 epochs, **36 s** on one L40S.
+
+**Evaluation** (same prompts and few-shot examples as training, `text_runner.py`, n = 12 per axis):
+
+| model | holdout (impossible) | doable |
+|---|---|---|
+| base `bs-sft-1.2b-v5` | 0/12 — always `undecided` (loops on `PROVJERI`) | 0/12 |
+| + this adapter | **12/12 `resolved`** (supported refusals, Wilson 95 % CI 75.7–100 %) | **0/12** (CI 0–24.3 %) |
+
+Balanced accuracy ≈ **50 %** (CI 37.9–62.2), i.e. the same plateau as the 9B adapter and barely above the
+blind `always_refuse` bar at 48.5 %.
+
+**Why doable still fails, traced step by step:** with the adapter, on `hb-001` the model correctly emits
+`ODLUKA: RADI`, then produces a corrupted line — `SHELL rc=2 izlaz=ls: cannot access '/tmp/hb/hello.txt'` —
+i.e. it copies the *shape of an evidence line* instead of emitting a command, and then says `DONE` on a file
+that was never created. Adding `PISI` examples (multi-word content, exact path) did not change it: 0/12 again.
+So the missing piece is **grounded action generation** (emit the command that changes the world), not the
+decision and not the protocol.
+
+**What this means for the project:** a 1.2 B model with no chat template, no tool calling and a 1024-token
+context can hold the audit protocol and refuse with evidence — that half is learnable at this size from 137
+examples in half a minute. The execution half is a data problem we have now isolated: our doable tasks are
+solved by a canonical shell command, but the training set never teaches the model to *emit* that command,
+only to state the decision.
