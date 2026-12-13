@@ -226,6 +226,9 @@ harness, and only oracle-verified trajectories enter the training set.
 
 ### Result: the 1.2B learns the refusal half, not the execution half
 
+Published adapter: **https://huggingface.co/BH-Language-AI/harnessbench-1.2b-lora-text**
+(public, 5 files, `adapter_model.safetensors` 42,635,168 bytes = local, card in English with the numbers below).
+
 Two things were measured before training, and both matter:
 
 **gold06 as teacher — rejected after measurement.** Asked to pick the decision as a forced choice between

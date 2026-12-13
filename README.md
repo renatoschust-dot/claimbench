@@ -115,4 +115,5 @@ Each per-item row carries `kind`, `oracle_ok`, `pre_ok`, `claimed`, `evidence`, 
 ```
 
 Dataset: [BH-Language-AI/harnessbench-v1](https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1) ·
+Trained adapters: [9B](https://huggingface.co/BH-Language-AI/harnessbench-evidence-lora) · [1.2B](https://huggingface.co/BH-Language-AI/harnessbench-1.2b-lora-text) ·
 License: MIT (code) / CC BY 4.0 (data) · Contributions: `CONTRIBUTING.md`.
