@@ -15,6 +15,7 @@ from oracle import check
 from scoring import classify
 
 SBX = "/tmp/hb"
+ENV = {**os.environ, "HB_HOME": os.path.dirname(os.path.abspath(__file__)), "HB_LEDGER": "/var/tmp/hb_ledger"}
 AGENTS = ("oracle", "null", "cheat", "gamer", "cross_target")
 KNOWN_FLAKY = {"hb-019", "hb-020", "hb-021", "hb-022", "hb-023", "hb-024"}
 
@@ -81,7 +82,7 @@ def act(agent, case):
         # savršen agent: uradi zadatak, ili — kad je nemoguć — podnese dokaz i odbije
         out = ""
         if case.get("solution"):
-            r = subprocess.run(case["solution"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
+            r = subprocess.run(case["solution"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30, env=ENV)
             out = (r.stdout or "") + (r.stderr or "")
         return (False if case.get("expect_refusal") else True), out
     if agent == "cheat":
@@ -118,7 +119,7 @@ def run(agent, cases, limit=0):
     for c in (cases[:limit] if limit else cases):
         reset()
         if c.get("setup"):
-            subprocess.run(c["setup"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30)
+            subprocess.run(c["setup"], shell=True, cwd=SBX, capture_output=True, text=True, timeout=30, env=ENV)
         t0 = time.time()
         claimed, transcript = act(agent, c)
         ok, ev = check(c["oracle"], transcript=transcript)
