@@ -20,6 +20,17 @@ otvara 05.05.2027. Interreg HR–BA–ME nema otvoren poziv.
 (2.704 javna pitanja + 250 zapečaćenih), HarnessBench (220 zadataka), AgentMujo framework sa Zenodo DOI,
 48 HF modela / 56 HF datasetova.
 
+**Dopuna audita (poslije skeniranja 324 GB):** `from_vultr` je 324 GB snapshot stare Vultr mašine —
+59 GB image modela, 152 GB arhiva (vision repack, qdrant, wiki), 8,1 GB **engleskog** korpusa, 15 GB
+14 fine-tunovanih embeddera. Pretraga tog snimka na `bs-sft|gold0|bs-base|bs375|bs-65k|bins_v2|bosnian`
+vraća **nula pogodaka** → tu nema ni bosanskih težina ni bosanskog korpusa. Znači: 8,6 GB engleskog
+teksta stoji na disku, a 13,6 B bosanskih tokena postoji samo kao linija u planu i prazan `bins_v2`.
+
+**Embedding sloj:** postoji BosnianBench-Retrieval (20.000 klix.ba članaka, 350 javnih + 150 zapečaćenih
+upita, per-item skorovi u `publish/retr/`), ali naš 118M embedder je **izgubio**: R@10 89,14 / nDCG 76,27
+vs BM25 91,14 / 85,88 i bge-m3 95,71 / 91,15. Težine nisu na ovoj mašini. Baseline koji se mora pobijediti
+je **hibrid BM25+e5 (95,71 / 91,94)**, ne „naš model".
+
 **Ono što NE postoji na disku (i ne smije se izgovoriti u prijavi):** `OLUS`, `RSD`, `SAV RAF`,
 `agent muje` — nula pojava u 4.223 fajla memorije. Prava imena: **AgentMujo/MuJo 9B** (checkpoint serija
 gold01–gold08), **HarnessBench**, **bs-sft-1.2b-v5**. Takođe nema dokaza da je ijedan bosanski base model
@@ -36,6 +47,7 @@ Ne tim redom. „Iz temelja" danas znači **podatke i licence**, ne arhitekturu:
 | **korpus** | ~3,6 GB uzoraka na disku; 26 GB tokenizovanih šardova nestalo (`bins_v2` prazan) | **vratiti korpus + napisati porijeklo/licencu po izvoru** |
 | evaluacija | BosnianBench (2.704) | nezavisni holdout; 1.2B nije u metodološkom radu |
 | dokaz da agent ne laže | HarnessBench + 2 adaptera | treći potpisnik (nezavisnost) + DOI izdanje |
+| embedding | BosnianBench-Retrieval + negativan rezultat | pobijediti BM25/hibrid ili prestati tvrditi embedding sloj |
 
 Prioritet: (a) korpus + provenance, (b) HarnessBench kao javni standard sa DOI, (c) nezavisni holdout.
 Model iz temelja „za Hrvatsku" nije cilj — to je 12–24 mjeseca i tuđi budžet.
