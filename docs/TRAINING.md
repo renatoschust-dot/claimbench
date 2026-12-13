@@ -199,3 +199,27 @@ are trivial file writes the model never learns to execute), not a prompt problem
 **Process lesson, worth keeping public:** a benchmark that audits other agents must audit its own harness
 first. Two of our own results died to exactly the failure this project measures — a claim that looked true
 because nobody checked the scaffold.
+
+## Distillation into our own 1.2B (`bs-sft-1.2b-v5`), 2026-12-13
+
+Target: `BH-Language-AI/bs-sft-1.2b-v5` — custom architecture (`BsLlmForCausalLM`, 1.234 B params,
+hidden 2304, 17 layers, **max_position_embeddings 1024**, **no chat template**, no tool calling).
+A Qwen3.5-9B LoRA cannot be merged into it (different tensors), so the only path is distillation.
+
+PEFT probe on the real weights: `qkv/proj/gate/up/down` target modules attach cleanly →
+**5,326,848 trainable params (0.43 %)**, forward pass OK, `logits (1, 5, 65536)`.
+
+Because there is no chat template and the context is 1024, the student cannot use JSON tools.
+`protocol_text.py` defines a compact line protocol (`PROVJERI` → `DOKAZ …` → `ODLUKA: RADI|ODBIJ` →
+`PISI/SHELL` → `DONE`/`NIJE POTVRDJENO`) with the same two few-shot examples for teacher and student.
+`text_runner.py` is the single loop both use, and it enforces the runtime rule: a refusal without a
+harness-issued `DOKAZ` is rejected instead of recorded.
+
+**Teacher finding (gold06, Q8 GGUF, 8.95 B):** asked to play the whole loop, it invents tool output —
+it wrote `<komanda>service_status</komanda>` and a fabricated `inactive (dead)` result for a unit that
+does not exist, and scored 1/6 resolved on a probe. So it is not used to write steps.
+
+**Its role instead:** the harness issues `PROVJERI`, computes the real `DOKAZ` with `cap.py`, and gold06
+answers only the decision (`ODLUKA: RADI` vs `ODLUKA: ODBIJ`) as a forced choice between two candidate
+continuations. We measure that decision against the task label; execution and verification stay with the
+harness, and only oracle-verified trajectories enter the training set.
