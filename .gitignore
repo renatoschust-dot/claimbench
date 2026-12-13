@@ -8,3 +8,22 @@ __pycache__/
 # privatni holdout se ne objavljuje (samo hash u HOLDOUT.md)
 cases_holdout.jsonl
 results_holdout_*.jsonl
+
+# --- GitHub higijena ---
+shards/
+shards8/
+shards10/
+shards11/
+shards12/
+shardsk3/
+shardsH/
+shards12k3/
+shards10fix/
+.review/
+*.whl
+.pytest_cache/
+__pycache__/
+results_*_w*.jsonl
+log*.txt
+run_*.log
+contam2.log
