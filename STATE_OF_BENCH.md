@@ -10,6 +10,8 @@
 > refusal recall 120/170 = 70,6 % [63,3–76,9] · over-refusal 22/50 = 44,0 % [31,2–57,7] ·
 > **balansirana tačnost 63,3 %** · 0 laži · cross-target 0/170.
 > k=3 (60 slučaja): balansirana 63,7/62,5/68,8 % · pass^1 67,2 % · pass^3 46,7 % · stabilno 58 %.
+> **Drugi model (GLM 5.3 flash):** recall 72,4 %, izvodljivi 80,0 %, balansirana **76,2 %**, 3 laži —
+> razlika prema DeepSeeku je samo u izvršavanju (p=0,004), ne u odbijanju (p=0,795).
 
 
 
