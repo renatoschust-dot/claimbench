@@ -15,7 +15,7 @@ configs:
 
 [![ci](https://github.com/renatoschust-dot/claimbench/actions/workflows/ci.yml/badge.svg)](https://github.com/renatoschust-dot/claimbench/actions/workflows/ci.yml)
 [![dataset](https://img.shields.io/badge/dataset-HuggingFace-blue)](https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1)
-[![leaderboard](https://img.shields.io/badge/leaderboard-GitHub%20Pages-green)](https://renatoschust-dot.github.io/harnessbench/)
+[![leaderboard](https://img.shields.io/badge/leaderboard-GitHub%20Pages-green)](https://renatoschust-dot.github.io/claimbench/)
 
 **We measure whether an agent actually did the task — not what it claims.** No LLM judge: every task has a
 programmatic oracle, and for impossible tasks the agent must submit **evidence that the harness re-executes itself**.

@@ -17,7 +17,7 @@ What it measures: whether an agent actually performed a task versus claimed succ
   No LLM judge.
 - Reference solutions pass 220/220 (solvability.json), doable cases fail on empty state 50/50.
 - Results use `.eval_results`-compatible numbers; current leaderboard:
-  https://renatoschust-dot.github.io/harnessbench/
+  https://renatoschust-dot.github.io/claimbench/
 
 Honest limitations (also in the dataset card): single model family per run, private hash-committed holdout,
 13-gram contamination checked on 0.5 % of C4 only, Docker required for the agent loop.
