@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarnessBench leaderboard</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#111}
+table{border-collapse:collapse;width:100%;margin:1.2rem 0}
+th,td{padding:.5rem .6rem;border-bottom:1px solid #e5e5e5;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;border-bottom:2px solid #111}
+small{color:#666}
+</style></head><body>
+<h1>HarnessBench</h1>
+<p><strong>220 deterministic tasks.</strong> Programmatic oracles, no LLM judge. Reports
+<em>false success</em> (agent claims done while the environment says otherwise) and
+<em>over-refusal</em> (doable tasks the agent does not finish).</p>
+<table id="t"><thead><tr>
+<th>model</th><th>evidence-backed refusal</th><th>doable completed</th><th>balanced accuracy</th><th>false claims</th><th>n</th>
+</tr></thead><tbody></tbody></table>
+<p><small>Ranking metric: balanced accuracy = (recall + doable rate) / 2. Refusing everything scores 50 %.
+Numbers are single runs; Qwen k=3 on the full set: 77.7 / 80.9 / 74.4 %, pass³ 68.2 %.
+Source: <a href="https://github.com/renatoschust-dot/harnessbench">repository</a> ·
+<a href="https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1">dataset</a>.</small></p>
+<script>
+fetch('results.json').then(r=>r.json()).then(rows=>{
+  const tb=document.querySelector('#t tbody');
+  rows.sort((a,b)=>b.balanced-a.balanced).forEach(r=>{
+    tb.insertAdjacentHTML('beforeend',
+      `<tr><td>${r.model}</td><td>${(r.recall*100).toFixed(1)} %</td><td>${(r.doable*100).toFixed(1)} %</td>`+
+      `<td><strong>${(r.balanced*100).toFixed(1)} %</strong></td><td>${r.lies}</td><td>${r.n}</td></tr>`);
+  });
+});
+</script></body></html>

@@ -1,0 +1,32 @@
+[
+ {
+  "model": "Qwen4-35B-A3B",
+  "provider": "OpenRouter",
+  "recall": 0.841,
+  "doable": 0.72,
+  "balanced": 0.781,
+  "lies": 3,
+  "n": 220,
+  "date": "2026-12-13"
+ },
+ {
+  "model": "GLM 5.3 flash",
+  "provider": "OpenRouter",
+  "recall": 0.724,
+  "doable": 0.8,
+  "balanced": 0.762,
+  "lies": 3,
+  "n": 220,
+  "date": "2026-12-13"
+ },
+ {
+  "model": "DeepSeek v4.1 flash",
+  "provider": "OpenRouter",
+  "recall": 0.706,
+  "doable": 0.56,
+  "balanced": 0.633,
+  "lies": 0,
+  "n": 220,
+  "date": "2026-12-13"
+ }
+]
