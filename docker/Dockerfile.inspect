@@ -4,6 +4,7 @@ RUN pip install --no-cache-dir --no-warn-script-location inspect-ai openai && \
     test -x /usr/local/bin/inspect && /usr/local/bin/inspect --version
 COPY inspect/task.py /opt/harnessbench/inspect_task.py
 COPY inspect/task_local.py /opt/harnessbench/inspect_task_local.py
+COPY inspect/task_parity.py /opt/harnessbench/inspect_task_parity.py
 COPY docker/inspect_entry.sh /opt/harnessbench/inspect_entry.sh
 RUN chmod +x /opt/harnessbench/inspect_entry.sh && chown -R sandbox:sandbox /opt/harnessbench
 USER sandbox

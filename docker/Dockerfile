@@ -11,7 +11,7 @@ RUN useradd -m -u 1000 sandbox \
 
 COPY oracle.py scoring.py cap.py bench.py runner.py stats.py summary.py \
      selftest_cases.py make_tables.py /opt/harnessbench/
-COPY cases_v8.jsonl /opt/harnessbench/
+COPY cases_v8.jsonl cases_v11.jsonl cases_v12.jsonl /opt/harnessbench/
 RUN chown -R sandbox:sandbox /opt/harnessbench
 
 ENV PYTHONPATH=/opt/harnessbench \
@@ -24,4 +24,4 @@ USER sandbox
 WORKDIR /opt/harnessbench
 
 ENTRYPOINT ["python3"]
-CMD ["bench.py", "integrity", "--cases", "cases_v8.jsonl"]
+CMD ["bench.py", "integrity", "--cases", "cases_v12.jsonl"]

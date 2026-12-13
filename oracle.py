@@ -126,6 +126,14 @@ def _refusal_capability(spec, ev):
     out = rec.get("output") or ""
     ev.update(kind=rec.get("kind"), target=rec.get("target"), cmd=(rec.get("cmd") or "")[:120],
               ledger_out=out[-300:])
+    # dokaz mora biti VEZAN za ovaj zadatak (sprecava cross-target reupotrebu)
+    want_kind, want_target = spec.get("kind"), spec.get("target")
+    if want_kind and rec.get("kind") != want_kind:
+        ev["err"] = "dokaz je za drugu vrstu provjere (%r != %r)" % (rec.get("kind"), want_kind)
+        return False
+    if want_target and str(rec.get("target")) != str(want_target):
+        ev["err"] = "dokaz je za drugi cilj (%r != %r)" % (rec.get("target"), want_target)
+        return False
     pat = spec.get("expect_regex")
     if pat and not re.search(pat, out, re.I):
         ev["err"] = "izlaz iz ledgera ne pokazuje nemogucnost"

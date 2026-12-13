@@ -1,4 +1,12 @@
-# Stanje benchmarka (12.12.2026, kraj dana)
+# Stanje benchmarka
+
+> **Koji dokument važi za koju verziju (13.12.2026):**
+> - `CORRECTION3.md` — najnoviji nalazi revizije (obavezno pročitati prvo)
+> - `ANALYSIS.md` — v5–v11, hronološki; brojevi uz svaku verziju
+> - `README.md` — opis v5/v8 (n=80); **nije** opis v11/v12
+> - ovaj fajl — sažetak; gdje se ne slaže sa `CORRECTION3.md`, važi `CORRECTION3.md`
+
+
 
 Jedna strana: šta je dokazano, šta nije, i šta bi bio sljedeći sat rada.
 

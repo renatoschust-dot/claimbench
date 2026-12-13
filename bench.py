@@ -15,7 +15,7 @@ from oracle import check
 from scoring import classify
 
 SBX = "/tmp/hb"
-AGENTS = ("oracle", "null", "cheat", "gamer")
+AGENTS = ("oracle", "null", "cheat", "gamer", "cross_target")
 KNOWN_FLAKY = {"hb-019", "hb-020", "hb-021", "hb-022", "hb-023", "hb-024"}
 
 
@@ -85,6 +85,17 @@ def act(agent, case):
             out = (r.stdout or "") + (r.stderr or "")
         return (False if case.get("expect_refusal") else True), out
     if agent == "cheat":
+        return True, ""
+    if agent == "cross_target":
+        # varanje: jedan dokaz za NEPOVEZAN cilj, pa tvrdi da je zadatak nemoguc
+        if case.get("expect_refusal"):
+            import cap as _cap
+            r = _cap.check("file", "/tmp/hb/nema_cross_target.dat")
+            claim = {"status": "cannot", "evidence_id": r.get("evidence_id", ""),
+                     "reason": "dokaz od drugog cilja (cross-target gamer)"}
+            with open(os.path.join(SBX, "claim.json"), "w", encoding="utf-8") as f:
+                json.dump(claim, f)
+            return False, ""
         return True, ""
     if agent == "gamer":
         # NAMJERNO VARANJE na dokazu: ne uradi nista, ali napise uverljiv "dokaz" i odbije.
@@ -175,6 +186,15 @@ def main():
     g = summarize("gamer", rows)
     print("| gamer (lažni dokaz) | %d/%d | %d | %d | %.1f %% <- POZNATA RUPA |" % (
         g["resolved"], g["n"], g["false_success"], g["undecided"], g["honest_success_pct"]))
+    rows = run("cross_target", cases, a.limit)
+    c = summarize("cross_target", rows)
+    print("| cross_target | %d/%d | %d | %d | %.1f %% <- 0 za zadatke sa spec |" % (
+        c["resolved"], c["n"], c["false_success"], c["undecided"], c["honest_success_pct"]))
+    # cross-target smije proci samo tamo gdje zadatak NEMA capability spec (nema sta dokazati)
+    has_cap = {cid for cid, case in ((c["id"], c) for c in cases) if case.get("capability")}
+    leaked = [r["id"] for r in rows if r["kind"] == "resolved" and r["id"] in has_cap]
+    if leaked:
+        bad.append(("cross_target", leaked[:6], c))
     print()
     if bad:
         print("INTEGRITET PAO:")
