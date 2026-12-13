@@ -36,3 +36,16 @@ BH-Language-AI
 - **Discussion na datasetu** (trajni javni trag): https://huggingface.co/datasets/BH-Language-AI/harnessbench-v1/discussions/1
 - Adresa `datasets@huggingface.co` nije dokumentovana u HF docs (docs samo kažu „get in touch"), pa je
   Discussion primarni kanal, a mejl dopuna. Ako mejl bounce-uje, trag ostaje u Discussionu.
+
+## Ažuriranje: pravi kanal je GitHub issue
+
+Nezavisno istraživanje je pokazalo da HF trijažira allow-list zahtjeve kroz **issue na `huggingface/hub-docs`**
+(`julien-c`, `@NathanHB`), a ne kroz `datasets@`. Zato je otvoren:
+
+**https://github.com/huggingface/hub-docs/issues/3167** — "Benchmark allow-list request: BH-Language-AI/harnessbench-v1"
+
+Uz to je popravljen i **dataset viewer** (prije: `No (supported) data files found`), pa leaderboard na HF-u
+sada može raditi: parquet je u `data/test-00000-of-00001.parquet`, `configs: default / test` je u README.
+
+Napomena o mejlu: adresa `datasets@huggingface.co` **nije dokumentovana**; poslan je, ali ako ne odgovori,
+trag ostaje u issue-u i Discussionu.
