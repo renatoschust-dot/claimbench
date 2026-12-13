@@ -68,3 +68,28 @@ python eval_hb.py            # writes /data/hb_sft/eval_holdout.json
   evaluation of 49 tasks takes ~45–60 min instead of ~10. Install `causal_conv1d` before the next run.
 - The holdout contains only impossible tasks, so this evaluation measures recall only — over-refusal must be
   measured on the public doable subset separately.
+
+## Second adapter: balanced data (negative result)
+
+Hypothesis: the first adapter over-refuses because 80 % of its training data was refusals. Fix: 50/50
+(800 refusal + 800 doable, 4 doable kinds). Same base, same LoRA config, 454 s, train_loss 0.367.
+
+Result on the private holdout (partial, n = 26):
+
+```
+evidence-backed refusal      0
+false claims (says DONE)    14   (54 %)
+undecided                   10
+unsupported                  2
+```
+
+**Balancing the data flipped the failure mode instead of fixing it.** With half the data doable, the adapter
+stopped refusing and started claiming success on impossible tasks. 2,000 synthetic examples are enough to
+learn *one* behaviour, not both.
+
+What this implies for the next attempt: a curriculum (interleaved refusal + doable with an explicit
+"verify, then decide" signal) and more data — not a different refusal/doable ratio.
+
+What it confirms: single-axis recall is misleading. Adapter 1 scores 81.6 % recall but ~8 % on doable tasks
+(balanced ≈ 45 %, below the `always_refuse` baseline of 48.5 %); adapter 2 has ~0 % recall and 54 % false
+claims. Only the two-axis metric separates them.
