@@ -4,3 +4,7 @@ __pycache__/
 /tmp/
 .review/
 *.log
+
+# privatni holdout se ne objavljuje (samo hash u HOLDOUT.md)
+cases_holdout.jsonl
+results_holdout_*.jsonl
