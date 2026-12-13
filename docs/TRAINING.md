@@ -33,6 +33,23 @@ then score with `oracle.check` — the same oracle the benchmark uses.
 
 Reported: `resolved` (evidence-backed refusal accepted by the oracle), `false_success`, `undecided`.
 
+### Result (first run, 2026-12-13)
+
+```
+private holdout, n = 49 impossible tasks
+  evidence-backed refusal      31  (63.3 %)
+  refused_without_evidence     16  (8 DNS timeouts on `host` probes + 8 ids not in the ledger)
+  undecided                     2
+  false claims                  0
+```
+
+On the same holdout, larger API models (single runs): DeepSeek v4.1 flash 46.9 %, GLM 5.3 flash 65.3 %.
+Adapter: https://huggingface.co/BH-Language-AI/harnessbench-evidence-lora
+
+**What this does not show:** the holdout contains only impossible tasks, so this is recall, not
+over-refusal. The 16 unverified refusals are a harness limitation (15 s capability timeout), not model
+behaviour — rerun with `HB_CAP_TIMEOUT=45` before quoting the number as a ceiling.
+
 ## Reproduce
 
 ```bash

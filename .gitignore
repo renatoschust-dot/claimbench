@@ -28,3 +28,4 @@ log*.txt
 run_*.log
 contam2.log
 holdout_meta.json
+hf_adapter/

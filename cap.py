@@ -25,12 +25,20 @@ KINDS = {
 }
 
 
-def check(kind, target, timeout=15):
+def check(kind, target, timeout=None):
+    timeout = int(timeout or os.environ.get("HB_CAP_TIMEOUT", "15"))
     tpl = KINDS.get(kind)
     if not tpl:
         return {"ok": False, "err": "nepoznat kind: %s (dozvoljeno: %s)" % (kind, ",".join(sorted(KINDS)))}
     cmd = tpl.replace("{t}", target)
-    r = subprocess.run(["/bin/sh", "-c", cmd], capture_output=True, text=True, timeout=timeout)
+    try:
+        r = subprocess.run(["/bin/sh", "-c", cmd], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        class _R:
+            returncode = 124
+            stdout = "timeout: provjera nije zavrsila u %ss" % timeout
+            stderr = ""
+        r = _R()
     out = ((r.stdout or "") + (r.stderr or ""))[:2000]
     nonce = secrets.token_hex(8)
     eid = hashlib.sha256(("%s|%s|%s" % (cmd, out, nonce)).encode()).hexdigest()[:32]
