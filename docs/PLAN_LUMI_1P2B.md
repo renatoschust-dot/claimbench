@@ -63,3 +63,16 @@ pobjeđuje pravila/BERTić.
 
 200 B+ tokena · logit-KD od Qwen (65.536 vs ~151 k vocab) · 9B od nule (≈5.200 GPU-h = cijeli grant) ·
 paritet sa 9B · 32k kontekst · `flash-attn`/`causal_conv1d` na gfx90a.
+
+
+## Alokacije (izmjereno 14.12.2026, `lumi-allocations`)
+
+| projekt | GPU (used/alloc) | CPU | storage | stanje |
+|---|---|---|---|---|
+| `project_465003647` | **4.741 / 5.000 (94,8 %)** | 1.078/1.000 (107,8 %) | 2.567/20.000 TB-h | ostalo **~259 GPU-h** |
+| `project_465003886` | **0 / 15.000 (0 %)** | 0/1.000 | 0/90.000 TB-h | **86 dana računanja, 176 dana do brisanja podataka** |
+
+- `465003886` = „False-Success Benchmark and Evidence Gate at scale on LUMI-G (phase 2)" (EHPC-AIF-2026FL01-1969).
+- **Ukupno raspoloživo ≈ 15.259 GPU-h**, ne 5.000. Plan od ~900 GPU-h je onda ~6 % novog granta, a ne 18 %.
+- Sve nove jobove slati sa `-A project_465003886`; stari projekt čuvati samo za repove.
+- `sacct`/`sacctmgr` trenutno ne rade (slurmdbd nedostupan poslije zatvaranja) — stanje se čita preko `lumi-allocations`.
