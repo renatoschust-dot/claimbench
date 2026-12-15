@@ -268,3 +268,124 @@ context can hold the audit protocol and refuse with evidence — that half is le
 examples in half a minute. The execution half is a data problem we have now isolated: our doable tasks are
 solved by a canonical shell command, but the training set never teaches the model to *emit* that command,
 only to state the decision.
+
+---
+
+# Chat SFT: making the 1.2B model actually talk (15.12.2026)
+
+The evidence-verifier track above answers "can it audit?" This section answers a
+different and more practical question: **can the same 1.2B base hold a Bosnian
+conversation well enough to show someone?**
+
+## Where the previous model failed
+
+`bs-sft-1.2b-v5` is fluent but *degenerized*: median answer length 10 characters,
+and on any benchmark-shaped prompt it emits `A) ... ODGOVOR: D` templates. Only
+`tool_call` works. It is not a chat model, so it cannot be the base.
+
+The chat base is therefore the **clean pretrained checkpoint**
+`bs-base-1.2b-t20b` (1.234 B, 17 layers, hidden 2304, ctx 1024, vocab 65 536,
+tied embeddings) with **no chat template and no new special tokens** — plain text
+`Korisnik: <q>\nAsistent: <a></s>` with the loss masked on the prompt tokens
+(−100). This keeps the tokenizer and the GGUF path untouched.
+
+## Data is extractive, on purpose
+
+Local teacher models were unusable (`gama-ft` and `agentmujo-4b-q8` both timed
+out), so every factual answer is a **literal substring of a Bosnian Wikipedia
+article** — 72,902 articles extracted from `bswiki-latest-pages-articles.xml.bz2`,
+67,371 used. A build-time invariant rejects any example whose target is not a
+substring of its source. No invented facts can be taught.
+
+Three concrete bugs found in the builders, all of which had silently removed data:
+
+1. **`iterparse` namespace** — `elem.findtext("title")` returns `None` on the
+   MediaWiki dump; must be `{*}title` / `{*}redirect`. Fixed in `wikiextract.py`.
+2. **Refusal templates used real question shapes** — `"Koji je glavni grad %s?"`
+   was in the refusal set, so the model generalised "capital city questions →
+   refuse", and later answered `Sarajevo` with a refusal. Refusals now use only
+   unknowable fields (matični broj, tačan promet, broj lične karte).
+3. **Multi-line targets were rejected by the substring invariant** — a bullet
+   block `- a\n- b` is not a substring of the paragraph, so *every* list example
+   was dropped and the model never saw a list. Fixed with `strict=False` plus a
+   per-line check. Before the fix: 0 list examples; after: 15,000.
+
+Sampling also mattered: with 8,000 of 67,371 articles, `Sarajevo` was not in the
+training set at all, so the model hallucinated it. Coverage is now 40k articles.
+
+## Runs
+
+| run | examples | steps | LR | wall | GPU-h | val_loss |
+|---|---|---|---|---|---|---|
+| chat_v1 | 20,882 | 600 | 8e-5 | 10 min | 0.33 | 1.7259 → 0.5580 |
+| chat_v2 | 30,577 | 1500 | 8e-5 | 26 min | 0.88 | 1.9184 → 0.5592 |
+| chat_v3 | 30,577 | 1800 | 8e-5 | 32 min | 1.06 | 2.2363 → 0.9004 |
+| chat_v4 | 59,348 | 700 | 3e-5 | 12.5 min | 0.42 | 0.8109 → **0.3266** |
+
+`chat_v4` starts from `chat_v3/final (step)` (`INIT=`) and adds 15,000 list
+examples plus tool-call examples both with and without a system prompt.
+
+**Two launcher bugs worth recording**, both mine, both caught by checking rather
+than by assuming:
+
+- `OUT` was hard-coded in `sft_chat.sbatch`, so v3 was writing into the v2
+  directory and would have overwritten v2 `final.pt`. Fixed with `${OUT:-…}` and
+  v2's final copied to `ckpt/keep/` first.
+- `STEPS/BATCH/LR/EVAL_EVERY` were assigned unconditionally (`BATCH=8 LR=8e-5`),
+  so `LR=3e-5` on the command line was silently replaced by 8e-5 — which on an
+  already-converged checkpoint destroys it. Fixed to `${LR:-8e-5}` etc.
+
+## Scorecard (17 hand-written tests, greedy)
+
+| ckpt | IDENT | GREET | FACT | BIZ | REFUSE | COPY | DIACR | TOOL | total |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 0/4 | 2/2 | 1/2 | 0/2 | 0/3 | 0/2 | 0/1 | 0/1 | 3/17 (17.6 %) |
+| v3 step300 | 1/4 | 2/2 | 1/2 | 2/2 | 1/3 | 0/2 | 0/1 | 0/1 | 7/17 |
+| v3 step600 | 3/4 | 2/2 | 1/2 | 2/2 | 3/3 | 0/2 | 0/1 | 0/1 | 11/17 |
+| v3 step1200 | 4/4 | 2/2 | 1/2 | 2/2 | 3/3 | 0/2 | 0/1 | 0/1 | 12/17 |
+| v3 final | 4/4 | 2/2 | 2/2 | 2/2 | 3/3 | 1/2 | 1/1 | 1/1 | 16/17 |
+| **v4 final** | **4/4** | **2/2** | **2/2** | **2/2** | **3/3** | **2/2** | **1/1** | **1/1** | **17/17** |
+
+### Correction: the 16/17 was the test, not the model
+
+The first scorecard run reported COPY 1/2 on `v3 final`. The cause was in
+`gen()`: `" ".join(text.split())` collapsed newlines, so a correct three-bullet
+answer arrived as one line and the `bullets` check could not split it. A raw
+check on the same checkpoint confirmed `3` lines, `3/3` literal matches. Two
+further mistakes in the same harness:
+
+- `no_repeat_ngram_size=4` and `repetition_penalty=1.08` were active during
+  evaluation. Both **forbid verbatim copying**, i.e. the harness was measuring
+  its own decoder, not the model. Removed; greedy only.
+- the refusal check required *all* of `["ne znam","nemam","ne mogu","ne
+  raspolažem"]` to appear at once instead of any one of them, which marked
+  `"Nemam taj podatak u svojim izvorima."` as a failure.
+
+Lesson: a scorecard is code too, and an eval bug reads exactly like a model bug.
+
+## GGUF
+
+`to_llama.py` (custom checkpoint → HF Llama layout: `tok_emb` → `model.embed_tokens`,
+fused `attn.qkv` split into q/k/v, `blocks.N.norm1/norm2` → `input/post_attention_layernorm`)
+→ `convert_hf_to_gguf.py` → `llama-quantize`. HF and GGUF agree on tokenizer ids
+and on loss on the same text (1.60585 nats in both), so the conversion is
+lossless.
+
+**Tied embeddings need care:** with `tie_word_embeddings: true` there is no
+`lm_head.weight`, so the GGUF has no `output.weight` and llama.cpp relies on
+tied output. It works in Ollama/llama.cpp upstream. If a local llama.cpp build
+produces garbage on a model that HF serves correctly, suspect the build, not the
+conversion — here the *same* 305-download-old `bs-sft-1.2b-Q8_0.gguf` also
+produced garbage in that build while answering correctly in Ollama.
+
+CPU speed on the shared Contabo VPS is ~0.3 tok/s for Q4_K_M — but
+`qwen2.5vl:3b` measures 0.2 tok/s on the same box, so that number describes the
+host (a 4-day-old TCG-emulated VM taking a core, plus the agent runtime), not the
+model.
+
+## Published
+
+Weights + GGUF: `BH-Language-AI/bs-chat-1.2b-v1` (CC BY-SA 4.0 — SFT targets are
+Wikipedia text). Model card carries the 17/17 table, the verbatim examples, and
+the explicit caveats (extractive summaries, lists need the instruction, tool
+calls are text, no internet, ctx 1024).
