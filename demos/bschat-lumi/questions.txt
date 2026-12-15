@@ -1,0 +1,36 @@
+Ko si ti?
+
+Koliko imaš parametara?
+
+Šta možeš?
+
+Zdravo!
+
+Objasni ukratko šta je PDV.
+
+Napiši kratku poruku kupcu da je roba poslana danas.
+
+Napiši izvinjenje zbog kašnjenja isporuke.
+
+Koliko tačno zarađuje firma Nebo d.o.o.?
+
+Vrati dijakritike (č, ć, ž, š, đ) u rečenici. Vrati samo rečenicu.
+Rečenica: Sarajevo je glavni i najveci grad Bosne i Hercegovine.
+
+Sažmi u jednoj rečenici:
+ParlaMint je korpus parlamentarnih rasprava koji obuhvata zapise iz evropskih parlamenata. Korpus je anotiran na nivou govornika i sadrži metapodatke o stranci i datumu sjednice. Namijenjen je istraživanju političkog diskursa i uporednoj analizi.
+
+Nabroji tri činjenice iz teksta, svaku u novi red:
+Skulptura je trodimenzionalna forma nastala u cilju umjetničkog izraza. Većina skulptura ima estetski cilj. Kada objekat ima i funkcionalni aspekt, nazivamo ga predmetom primijenjene umjetnosti. Materijali su kamen, drvo, metal i glina.
+
+Upiši roditeljski sastanak za 19.11.2026.
+
+g: Šta je Sarajevo?
+
+g: Šta je Porez na dodatu vrijednost?
+
+g: Ko je Zmaj od Bosne?
+
+g: Šta je Bosna i Hercegovina?
+
+g: Šta je /izmišljeni pojam?
