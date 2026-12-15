@@ -389,3 +389,30 @@ Weights + GGUF: `BH-Language-AI/bs-chat-1.2b-v1` (CC BY-SA 4.0 — SFT targets a
 Wikipedia text). Model card carries the 17/17 table, the verbatim examples, and
 the explicit caveats (extractive summaries, lists need the instruction, tool
 calls are text, no internet, ctx 1024).
+
+## v10 — SFT popravka ponašanja (15.12.2026), pilot za korak 2
+
+Podaci: `build_fix_unknown.py` → `chat_v10_fix.jsonl` (50.920): 900 UNKNOWN (izmišljeni entiteti),
+900 kontrolnih (stvarni entiteti → odgovor, da model ne nauči "sve odbijaj"), 3.000 LIST (tačno 3 bulleta),
+75 IDENT, 600 TOOL, 45.000 replay iz v9. 1.200 koraka od v9, LR 1,5e-5, 0,65 GPU-h.
+val_loss 0,0666 → 0,0662 (val je prelako — sve već viđeno osim novih oblika).
+
+| | v9 | v10 |
+|---|---|---|
+| 452 macro / micro | 59,8 / 57,5 | **62,2 / 60,6** |
+| LIST | 24,0 | **42,0** |
+| DIACR | 75,0 | **82,5** |
+| UNKNOWN | 8,6 | **12,9** |
+| BIZ | 65,0 | 60,0 |
+| ostalo | — | isto |
+
+**Sealed 418 (nikad gledan, `eval_sealed_v1.jsonl`):** v9 61,0 macro → v10 **62,6** macro
+(247 → 257/418; paired McNemar 21 vs 11, **p = 0,11**). Po kategoriji: FACT 16,7→34,8,
+LIST 23,5→32,4, UNKNOWN 15,7→10,0 (pao!). Verdict: **trend, nije signifikantno**.
+
+Lekcija: UNKNOWN se ne popravlja SFT-om sa izmišljenim entitetima — model i dalje izmišlja.
+Za UNKNOWN treba (a) veći i raznovrsniji set sa pravim „bez izvora" parovima (kontekst ≠ pitanje),
+ili (b) DPO par (odgovor / odbijanje) po pitanju, ili (c) prihvatiti 452 kao kapiju i fokus na
+FACT (grounded SFT od 9B teacher-a, korak 3).
+
+Artefakti: `sft_chat_v10/final.pt`, GGUF Q8_0/Q4_K_M u `/root/work/bschat/v10/`.
