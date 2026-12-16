@@ -114,3 +114,22 @@ Preskočiti: `uonlp/CulturaX` (bs praktično prazan), `statmt/cc100` (nema podat
 **Faza 4 — ako treba više znanja:** CPT sa gustim miksom (FineWeb-2 BCS + cosmopedia-v2 + fineweb-edu + math) 20–40B tokena; tokenizacija na Crusoe CPU (ne LUMI). Cilj: FACT 55+.
 
 Budžet: 14.965 GPU-h; Faza 1 (6,8B) ≈ 144 GPU-h; Faza 2–3 ≈ 10 GPU-h; Faza 4 (30B) ≈ 600–1200 GPU-h.
+
+---
+
+## CPU pipeline (16.12.2026) — tokenizacija van LUMI
+
+LUMI CPU je zabranjen (kvota 10.573/1.000 core-h). Tokenizacija ide na **Crusoe CPU**:
+- instanca `gama-cpu-tok` (Brev `c1a.2x`, 2 vCPU / 8 GB / 124 GB, **$0.10/h**), `brev ssh gama-cpu-tok`
+- skripta `stream_tokenize.py`: HF parquet → `curl -C -` download → tokenize (naš 65k BPE, EOS `</s>`) → uint16 `.bin` (SEQ=1025) → brisanje parqueta; `.done` lista za resume
+- izvor: `HuggingFaceFW/fineweb-2` (`bos_Latn` 26,5 GB / 21,3M dok; `hrv_Latn` 17,6 GB; `srp_Latn` 9,4+1,1 GB)
+- mjereno: download ~3–5 MB/s, tokenizacija ~2,5 MB/s teksta (≈ 47 MB bin/min, ≈ 24M tok/min) → ~9 h za sva tri jezika (~13,6B tok), cijena < $1
+- izlaz se poslije prebacuje na LUMI `/scratch/project_465003886/tok/fw2/{bs,hr,sr}`
+
+## 2.4B — spremno (16.12.2026)
+
+- `base2p4b` na LUMI: kopija `base1p2b` + `num_hidden_layers=34`, d2304, 18 glava, ctx 1024 (isti tokenizer, ista arhitektura)
+- `grow_depth.py` (lokalno `/root/work/growth/`): duplira blokove (ravnomjerno), u kopiji nulira `attn.proj` i `mlp.down` → funkcija identična na koraku 0 (depth up-scaling)
+- **init se regeneriše iz najboljeg 1.2B checkpointa poslije CPT-a** (ne iz starog v5) → `--src <best>.safetensors --target 34`
+- budžet: 34 sloja, 4 GCD; procjena potrošnje poslije mjerenja tok/s na 1.2B CPT-u; cilj 40–50B tokena (30,6B BCS + 13,6B FineWeb-2 + wiki/QA)
+- kapije: `val_bpb` na parlamint/split; SFT/DPO tek poslije
