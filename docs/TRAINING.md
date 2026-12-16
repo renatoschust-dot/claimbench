@@ -469,3 +469,19 @@ sha256 Q4_K_M 1a3145d93c8a… (HF LFS oid isto).
 
 U toku: cpt_3b (INIT=base, 3B tokena, ACC=16, LR 1e-4, STEPS=11444, 4 GCD, lančano
 preko Oracle ~/cpt3b_chain.sh); job 24562342 + chain. 452 eval za v17 (small-g) pending.
+
+## 16.12.2026 — v20 / v23 nalazi (sealed 418)
+
+| model | total | micro | macro | UNKNOWN | FACT | FACT_CTX | COPY | LIST | TOOL | IDENT |
+|---|---|---|---|---|---|---|---|---|---|---|
+| v17 (=objavljeni v3) | 265/418 | 63,4 | 65,8 | 7,1 | **39,4** | 93,5 | 100 | 44,1 | 55,0 | 58,3 |
+| v20 (SFT: +4000 unknown, +3000 known, +4000 tool, +4000 liste) | 292/418 | 69,9 | **68,8** | **77,1** | 9,1 | 93,5 | 100 | 44,1 | 50,0 | 58,3 |
+| v23 (v20 + DPO+NLL: 3000 balans parova, β=0,1, λ=0,5, LR 5e-7, 2 ep) | 293/418 | 70,1 | 68,9 | 78,6 | 9,1 | 93,5 | 100 | 44,1 | 50,0 | 58,3 |
+
+**Zaključak 1:** 4000 "ne znam" primera u SFT-u diže UNKNOWN 7,1→77,1 (+70) ali ruši FACT 39,4→9,1 (−30); macro neto +3,0. Model počinje odbijati i ono što zna (over-refusal).
+
+**Zaključak 2:** DPO+NLL (čak i sa NLL normalizovanim po tokenu i balansiranim parovima 1:1) **ne vraća** FACT — 9,1 → 9,1, a UNKNOWN još +1,5. Preferencija ne vraća izgubljenu sposobnost; fakt treba vraćati SFT-om (podaci), ne DPO-om.
+
+**Zaključak 3 (brzina):** CPT 1,2B, 4 GCD, BATCH=16 ACC=4: **dev-g 15,9k tok/s**, **small-g 35,2k tok/s** (2,2×; small-g job 3 dana bez restarta). 6,8B tokena ≈ 107 GPU-h na small-g.
+
+**Sljedeće:** SFT v24 iz v17 sa balansiranim mixom (800 unknown umjesto 4000, +2500 tool, +2500 liste, +3000 known) — cilj UNKNOWN ≥40 uz FACT ≥30.
