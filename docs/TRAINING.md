@@ -450,3 +450,22 @@ vidio 20k closed-book parova. UNKNOWN ostaje otvoren problem (DPO/negativi).
 
 Artefakti: `sft_chat_v11/final.pt` (LUMI), `build_prog_qa.py`, `chat_prog_qa.jsonl`,
 `chat_v11_progqa.jsonl`; v12: `chat_v12_boost.jsonl`.
+
+## v3 objavljen (16.12.2026) = v17
+
+HF: https://huggingface.co/BH-Language-AI/bs-chat-1.2b-v3 (CC BY-SA 4.0).
+Sadrži: model.safetensors, GGUF Q8_0 + Q4_K_M, Modelfile, ask.py, oba eval seta
+(eval/eval_sealed.jsonl 418 + eval/eval_heldout.jsonl 452) i eval_heldout.py.
+v2 kartica dobila "Superseded by v3" napomenu.
+
+Sealed 418: v17 = 265/418 (63.4 micro / **65.8 macro**): FACT 39.4, UNKNOWN 7.1,
+FACT_CTX 93.5, COPY 100, LIST 44.1, DIACR 85.7, REFUSE 100, BIZ 75, IDENT 58.3, TOOL 55.
+v2 (v9) na istom setu: 247/418 (59.1/61.0). v11 64.2. v13 DPO 65.0 (UNKNOWN 37.1/FACT 24.2).
+Paired McNemar v17 vs v11: 14 vs 12, p=0.85 — nije signifikantno.
+
+Put: v11 (programski QA) → CPT 65M preko chat v11 (v16, degradirao COPY 100→26) →
+SFT recovery 2000 koraka (v17, LR 2e-5, 1.16 GPU-h). v17 HF export i GGUF
+sha256 Q4_K_M 1a3145d93c8a… (HF LFS oid isto).
+
+U toku: cpt_3b (INIT=base, 3B tokena, ACC=16, LR 1e-4, STEPS=11444, 4 GCD, lančano
+preko Oracle ~/cpt3b_chain.sh); job 24562342 + chain. 452 eval za v17 (small-g) pending.
