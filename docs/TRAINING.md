@@ -416,3 +416,37 @@ ili (b) DPO par (odgovor / odbijanje) po pitanju, ili (c) prihvatiti 452 kao kap
 FACT (grounded SFT od 9B teacher-a, korak 3).
 
 Artefakti: `sft_chat_v10/final.pt`, GGUF Q8_0/Q4_K_M u `/root/work/bschat/v10/`.
+
+## v11 — programski QA iz Wikipedije (16.12.2026), bez LLM teacher-a
+
+Poslije sestara/agenata (claude, codex, 5 subagenata): 9B teacher za **odgovore** je odbačen
+(spor 0.2-1 prim/s, halucinira, FACT_CTX je već 95% a teacher ga kvari). Umjesto toga
+`build_prog_qa.py`: 12 regex šablona iz strukture rečenice (definicija, datum/Godina rođenja,
+mjesto rođenja, osnovan, lokacija, stanovništvo, površina, rijeka, granica, udaljenost, država,
+događaj). Odgovor je UVEK doslovni podstring teksta (invarijanta). 22.516 grounded + 19.721
+closed-book (isto pitanje bez teksta) + v9 replay = 75.997. SFT 1.400 koraka od v10 (LR 1.5e-5, 0,77 GPU-h).
+
+| sealed 418 | v9 | v10 | **v11** |
+|---|---|---|---|
+| macro | 61,0 | 62,6 | **64,2** |
+| micro | 59,1 | 61,5 | **62,9** |
+| FACT | 16,7 | 34,8 | **40,9** |
+| FACT_CTX | 95,2 | 95,2 | **98,4** |
+| LIST | 23,5 | 32,4 | **38,2** |
+| UNKNOWN | 15,7 | 10,0 | 5,7 (pao) |
+| COPY | 100 | 100 | 100 |
+| DIACR | 85,7 | 85,7 | 85,7 |
+
+Paired v10 vs v11 (sealed): 16 vs 10, McNemar **p = 0,33 (n.s.)** — trend, ali na 452
+(regresiona kapija) v11 = 60,8 macro vs v10 62,2 (FACT 24,3 vs 25,7, DIACR 77,5 vs 82,5,
+LIST 36 vs 42) → **blagi gubitak na starom setu**. v12 (boost liste/dijakritike/tool, 500 koraka)
+= 63,4 sealed → gore od v11. **Zaključak: v11 je najbolji na sealed (odluka), v10 je bolji
+na 452; razlika nije signifikantna nigdje. Za objavu v3 — v11, sa otvoreno navedenim
+UNKNOWN 5,7 (pao) i 452 = 60,8.**
+
+Naučeno: programski QA podiže FACT (+6,1) i LIST (+5,8) na sealed bez teachera i bez
+halucinacija (0 primera van podstringa); cijena: UNKNOWN — model više izmišlja jer je
+vidio 20k closed-book parova. UNKNOWN ostaje otvoren problem (DPO/negativi).
+
+Artefakti: `sft_chat_v11/final.pt` (LUMI), `build_prog_qa.py`, `chat_prog_qa.jsonl`,
+`chat_v11_progqa.jsonl`; v12: `chat_v12_boost.jsonl`.
