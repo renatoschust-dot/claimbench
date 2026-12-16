@@ -76,3 +76,41 @@ posao od par sati. FACT +5 = samo +0.5 macro. Zato prvo ponašanje (jeftino), pa
 - DDP semplovanje `step*BATCH+rank*17` (v18): svi rankovi isto, 16M unikatnih tokova 4× → val_bpb gore.
 - 8.000/67.371 članaka u v2: Sarajevo nije bilo u treningu → halucinacija.
 - Eval: `no_repeat_ngram_size`/penaliteta ubijaju COPY; 452 previše gledan (SE ±5.2pp).
+
+---
+
+## HF arhiv — šta povući (istraženo 16.12.2026, HF API)
+
+| Repo ID | veličina | licenca | jezik | gate |
+|---|---|---|---|---|
+| `HuggingFaceFW/fineweb-2` | bs 26,5 GB (21,3M dok) · hr 17,6 · sr 9,4+1,1 (~13,5B tok) | ODC-BY | bs/hr/sr | ne |
+| `HPLT/HPLT2.0_cleaned` | bos 33,6 GB · hrv 33,4 · srp_Cyrl 14,5 | CC0 | bs/hr/sr | ne |
+| `wikimedia/wikipedia` 20231101 | bs 0,11 GB · hr 0,28 · sr 0,70 | CC-BY-SA | bs/hr/sr | ne |
+| `HuggingFaceTB/smollm-corpus` (cosmopedia-v2) | 122 GB / 39,1M dok (~28B tok) | ODC-BY | en | ne |
+| `HuggingFaceTB/smoltalk` | 1,09M / 2,1 GB | Apache-2.0 | en | ne |
+| `allenai/tulu-3-sft-mixture` | 939k / 1,41 GB | ODC-BY | en | ne |
+| `Salesforce/xlam-function-calling-60k` | 60k / 0,1 GB | CC-BY-4.0 | en | auto |
+| `glaiveai/glaive-function-calling-v2` | 113k / 0,1 GB | Apache-2.0 | en | ne |
+| `nousresearch/hermes-function-calling-v1` | 11,6k | Apache-2.0 | en | ne |
+| `nvidia/OpenMathInstruct-2` | 14M / 12,6 GB | CC-BY-4.0 | en | ne |
+| `meta-math/MetaMathQA` | 395k | MIT | en | ne |
+| `project-numina/NuminaMath-CoT` | 860k | Apache-2.0 | en | ne |
+| `open-r1/OpenR1-Math-220k` | 225k | Apache-2.0 | en | ne |
+| `HuggingFaceFW/fineweb-edu` (sample-350BT) | 1,3T tok | ODC-BY | en | ne |
+| `nvidia/Nemotron-Post-Training-v1` | 25,7M / 203 GB | CC-BY-4.0 | en | ne |
+
+Preskočiti: `uonlp/CulturaX` (bs praktično prazan), `statmt/cc100` (nema podataka u repou), Nemotron-CC (prevelik).
+
+**Recepti drugih (mjereno/objavljeno):** SmolLM2-1.7B: 11T tok, WSD LR 5e-4, batch 2M, mix 60/40 FineWeb-Edu/DCLM + kasno math/code (math 7,3→22,1); SFT SmolTalk 1,1M × 2 ep, LR 3e-4; DPO UltraFeedback LR 1e-6 β=0,5. SmolLM3-3B: 11,2T, 3 faze 85/12/3→75/15/10→63/24/13, WSD 2e-4. Qwen3-1.7B: 36T (3 faze) + strong-to-weak distilacija. OLMo-2-1B: 4T, 16 slojeva. MiniCPM-2.4B: 1,1T, WSD LR 0,01 (μP). Hymba-1.5B: WSD 3e-3→1e-5. Tulu3: SFT 939k × 2 ep LR 5e-6; DPO 354k × 1 ep LR 5e-7 β=5 (len-norm).
+
+## Plan treninga (pokrenut 16.12.2026)
+
+**Faza 1 — CPT na podacima koje imamo (radi):** `tok/cpt_all` = 30,6B BCS tokena (bos 5,6,7,8,9 + hr + sr, interleave), `base1p2b` → CPT 6,8B tokena u prvom prolazu (26.000 koraka × 262.144 tok, ACC=16, LR 3e-5→3e-6 WSD, warm 500), checkpoint na 1000 koraka (262M tok ≈ 2,7 h), `val_bpb` kapija. 4 GCD, 4 CPU (dev-g 3h lančano; small-g kad dođe na red).
+
+**Faza 2 — SFT (paralelno na dev-g):** `chat_v11_progqa` (76k) + programski QA (42k) + DPO parovi; cilj: vratiti FACT bez over-refusal (v20 je pokazao UNKNOWN 77/FACT 9 — previše unknown primera). Poslije dodati HF instrukcijske setove (xlam 60k → BCS prevod, smoltalk, OpenMathInstruct podskup).
+
+**Faza 3 — DPO+NLL:** parovi 1:1 known:unknown, β=0,1, NLL λ=0,5, LR 1e-6, 1–2 epohe; cilj UNKNOWN ≥40 uz FACT ≥ v3.
+
+**Faza 4 — ako treba više znanja:** CPT sa gustim miksom (FineWeb-2 BCS + cosmopedia-v2 + fineweb-edu + math) 20–40B tokena; tokenizacija na Crusoe CPU (ne LUMI). Cilj: FACT 55+.
+
+Budžet: 14.965 GPU-h; Faza 1 (6,8B) ≈ 144 GPU-h; Faza 2–3 ≈ 10 GPU-h; Faza 4 (30B) ≈ 600–1200 GPU-h.
